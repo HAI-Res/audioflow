@@ -1,0 +1,43 @@
+# /etc/systemd/system/flowedit-hub.service — the FlowEdit queue front.
+#
+# Students POST /generate here; GPU workers pull from /worker/next. nginx in
+# front terminates TLS and proxies to this on
+# localhost. Tokens and limits live in /etc/flowedit-hub.env.
+[Unit]
+Description=FlowEdit hub (queue between the class and the GPU workers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flowedit
+Group=flowedit
+WorkingDirectory=/opt/flowedit-hub
+EnvironmentFile=/etc/flowedit-hub.env
+ExecStart=/opt/flowedit-hub/.venv/bin/python server.py --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=3
+StateDirectory=flowedit-hub
+# Backstop behind FLOWEDIT_BYTE_BUDGET_MB: if the hub ever grows past this the
+# kernel kills it and Restart brings it back with an empty queue, instead of
+# the VM as a whole thrashing. Set both to fit the flavor: budget ~40% of RAM,
+# MemoryMax ~70%. These are for a 4 GB VM.
+MemoryHigh=2200M
+MemoryMax=2800M
+
+# In-memory queue plus one jsonl log; box it in anyway.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# the sound library volume (index, FSD50K, xeno-canto cache) and the morph
+# history volume (the hub only writes its spool/ and reads the database)
+ReadWritePaths=/srv/library /srv/history
+# read-only, not true: uv keeps the interpreter the venv points at under
+# /home/flowedit/.local, and hiding /home makes every exec fail with EACCES.
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

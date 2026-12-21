@@ -1,0 +1,862 @@
+{
+ "built": "2026-09-21",
+ "clip_seconds": 10.0,
+ "note": "Every clip is CC0, CC BY or CC BY-SA; show the credit. Cut to the loudest 10 s, -1 dBFS.",
+ "clips": [
+  {
+   "file": "fsd_birds_220-gaviota_395472.wav",
+   "group": "birds",
+   "title": "220_Gaviota",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Gull and seagull",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of gull",
+   "author": "byronabadia",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/395472/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_bird-calls_415297.wav",
+   "group": "birds",
+   "title": "Bird Calls",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Chirp and tweet",
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of chirp, bird vocalization",
+   "author": "Yin_Yang_Jake007",
+   "license": "CC0",
+   "url": "https://freesound.org/s/415297/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_bird-song_50335.wav",
+   "group": "birds",
+   "title": "bird song",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Gull and seagull",
+    "Chirp and tweet",
+    "Bird",
+    "Wild animals",
+    "Animal",
+    "Bird vocalization and bird call and bird song"
+   ],
+   "src_prompt": "a field recording of gull, chirp, bird vocalization",
+   "author": "ingsey101",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/50335/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_blue-jay_57906.wav",
+   "group": "birds",
+   "title": "blue jay",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bird vocalization",
+   "author": "cognito perceptu",
+   "license": "CC0",
+   "url": "https://freesound.org/s/57906/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_blue-jays_57907.wav",
+   "group": "birds",
+   "title": "blue jays",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bird vocalization",
+   "author": "cognito perceptu",
+   "license": "CC0",
+   "url": "https://freesound.org/s/57907/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_gulls_194942.wav",
+   "group": "birds",
+   "title": "gulls",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Gull and seagull",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of gull",
+   "author": "soundmary",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/194942/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_gulls1_194940.wav",
+   "group": "birds",
+   "title": "gulls1",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Gull and seagull",
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of gull, bird vocalization",
+   "author": "soundmary",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/194940/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_pigeon_319512.wav",
+   "group": "birds",
+   "title": "pigeon",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bird vocalization",
+   "author": "squashy555",
+   "license": "CC0",
+   "url": "https://freesound.org/s/319512/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_rye-eaves_242708.wav",
+   "group": "birds",
+   "title": "Rye Eaves",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bird vocalization",
+   "author": "Martineerok",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/242708/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_spring-birds-forest-04-amp_391277.wav",
+   "group": "birds",
+   "title": "Spring Birds Forest 04 Amp",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Chirp and tweet",
+    "Bird",
+    "Wild animals",
+    "Animal",
+    "Bird vocalization and bird call and bird song"
+   ],
+   "src_prompt": "a field recording of chirp, bird vocalization",
+   "author": "ANARKYA",
+   "license": "CC0",
+   "url": "https://freesound.org/s/391277/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_swifts_395629.wav",
+   "group": "birds",
+   "title": "swifts",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Chirp and tweet",
+    "Alarm",
+    "Bird",
+    "Wild animals",
+    "Animal",
+    "Bird vocalization and bird call and bird song"
+   ],
+   "src_prompt": "a field recording of chirp, bird vocalization",
+   "author": "BeeProductive",
+   "license": "CC0",
+   "url": "https://freesound.org/s/395629/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_birds_voice-of-jungle-babbler-bird_404048.wav",
+   "group": "birds",
+   "title": "Voice of Jungle babbler bird",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Chirp and tweet",
+    "Bird vocalization and bird call and bird song",
+    "Bird",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of chirp, bird vocalization",
+   "author": "arundasstp",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/404048/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_200703101950pacificchorusfrogs1_32511.wav",
+   "group": "frogs",
+   "title": "200703101950PacificChorusFrogs1",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "daveincamas",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/32511/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_20070325-croak-00_32797.wav",
+   "group": "frogs",
+   "title": "20070325.croak.00",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "dobroide",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/32797/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_cicada-insects-8-25-13-10-06-pm_268954.wav",
+   "group": "frogs",
+   "title": "Cicada Insects 8_25_13 10_06 PM",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "harryScary",
+   "license": "CC0",
+   "url": "https://freesound.org/s/268954/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_cicada-insects-8-25-13-9-55-pm_268960.wav",
+   "group": "frogs",
+   "title": "Cicada Insects 8_25_13 9_55 PM",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "harryScary",
+   "license": "CC0",
+   "url": "https://freesound.org/s/268960/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_cicada-insects-8-26-13-8-01-am_268958.wav",
+   "group": "frogs",
+   "title": "Cicada Insects 8_26_13 8_01 AM",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "harryScary",
+   "license": "CC0",
+   "url": "https://freesound.org/s/268958/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_frog-close_91543.wav",
+   "group": "frogs",
+   "title": "Frog Close",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "Benboncan",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/91543/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_frogs-croaking_67483.wav",
+   "group": "frogs",
+   "title": "Frogs Croaking",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "Benboncan",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/67483/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_frogs-wind_118998.wav",
+   "group": "frogs",
+   "title": "frogs-wind",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "JoneagleX",
+   "license": "CC0",
+   "url": "https://freesound.org/s/118998/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_frogs-talking_103049.wav",
+   "group": "frogs",
+   "title": "Frogs_talking",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "Department64",
+   "license": "CC0",
+   "url": "https://freesound.org/s/103049/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_peepers_334619.wav",
+   "group": "frogs",
+   "title": "Peepers",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "alukahn",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/334619/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_ranas-ii_323627.wav",
+   "group": "frogs",
+   "title": "Ranas II",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "Tito Lahaye",
+   "license": "CC0",
+   "url": "https://freesound.org/s/323627/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_frogs_tennessee-tree-frogs-m4a_418797.wav",
+   "group": "frogs",
+   "title": "Tennessee_tree_frogs.m4a",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Frog",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of frog",
+   "author": "4barrelcarb",
+   "license": "CC0",
+   "url": "https://freesound.org/s/418797/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_cicadas_400096.wav",
+   "group": "insects",
+   "title": "Cicadas",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "harrietniamh",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/400096/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_cigarras_391908.wav",
+   "group": "insects",
+   "title": "Cigarras",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "Trancox",
+   "license": "CC0",
+   "url": "https://freesound.org/s/391908/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_grasshoppers-on-meadow_397679.wav",
+   "group": "insects",
+   "title": "Grasshoppers on meadow",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "Kamix0",
+   "license": "CC0",
+   "url": "https://freesound.org/s/397679/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_japanese-cicada_321591.wav",
+   "group": "insects",
+   "title": "Japanese  Cicada",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "macdaddyno1",
+   "license": "CC0",
+   "url": "https://freesound.org/s/321591/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_japanese-cicada_321590.wav",
+   "group": "insects",
+   "title": "Japanese Cicada",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "macdaddyno1",
+   "license": "CC0",
+   "url": "https://freesound.org/s/321590/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_ls110119-11082016-23h23m-xy_352012.wav",
+   "group": "insects",
+   "title": "LS110119_11082016_23h23m_XY",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "Soundatic",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/352012/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_nature-sounds-next-to-garden-2_199336.wav",
+   "group": "insects",
+   "title": "nature sounds next to garden 2",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "s9ames",
+   "license": "CC0",
+   "url": "https://freesound.org/s/199336/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_night-in-a-minnesota-pond_238728.wav",
+   "group": "insects",
+   "title": "Night in a Minnesota Pond",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "fkunze",
+   "license": "CC0",
+   "url": "https://freesound.org/s/238728/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_okinawalocusts2_59659.wav",
+   "group": "insects",
+   "title": "okinawalocusts2",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "morgantj",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/59659/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_okinawalocusts3_59660.wav",
+   "group": "insects",
+   "title": "okinawalocusts3",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of insect",
+   "author": "morgantj",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/59660/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_steady-crickets_78372.wav",
+   "group": "insects",
+   "title": "steady_crickets",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Cricket",
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of cricket, insect",
+   "author": "joedeshon",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/78372/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_insects_summer-criket-insect_352633.wav",
+   "group": "insects",
+   "title": "Summer Criket insect",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Cricket",
+    "Insect",
+    "Wild animals",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of cricket, insect",
+   "author": "macdaddyno1",
+   "license": "CC0",
+   "url": "https://freesound.org/s/352633/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_010-stekani-psa-blizko_379170.wav",
+   "group": "mammals",
+   "title": "010-stekani psa blizko",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "13GPanska_Dubnova_Magdalena",
+   "license": "CC0",
+   "url": "https://freesound.org/s/379170/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_barking-dog-2_415023.wav",
+   "group": "mammals",
+   "title": "barking dog 2",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Growling",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, growling, dog, domestic animals",
+   "author": "roman_cgr",
+   "license": "CC0",
+   "url": "https://freesound.org/s/415023/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_barking-whining_57596.wav",
+   "group": "mammals",
+   "title": "barking whining",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "cognito perceptu",
+   "license": "CC0",
+   "url": "https://freesound.org/s/57596/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_bounder-barks_400994.wav",
+   "group": "mammals",
+   "title": "BOUNDER BARKS",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Growling",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, growling, dog, domestic animals",
+   "author": "electronpink",
+   "license": "CC0",
+   "url": "https://freesound.org/s/400994/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_dog-barking-cavalier-king-charles-spanie_180257.wav",
+   "group": "mammals",
+   "title": "Dog Barking - Cavalier King Charles Spaniel",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Growling",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, growling, dog, domestic animals",
+   "author": "bspiller5",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/180257/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_dog-barking-3-rottweiler_102547.wav",
+   "group": "mammals",
+   "title": "dog barking 3 (Rottweiler)",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "Tomlija",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/102547/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_dog-barking-4-the-cutest-brown-dog-ever_103076.wav",
+   "group": "mammals",
+   "title": "dog barking 4 (the cutest brown dog ever)",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "Tomlija",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/103076/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_dog-barking-m4a_424593.wav",
+   "group": "mammals",
+   "title": "Dog Barking.m4a",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "Daniela-Santos",
+   "license": "CC0",
+   "url": "https://freesound.org/s/424593/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_dog-growls_434049.wav",
+   "group": "mammals",
+   "title": "dog growls",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Growling",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, growling, dog, domestic animals",
+   "author": "klangfabrik",
+   "license": "CC0",
+   "url": "https://freesound.org/s/434049/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_german-shepherd-dog-interior_338322.wav",
+   "group": "mammals",
+   "title": "German Shepherd Dog (Interior)",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "Lubini",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/338322/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_parsonrusselbarking_178497.wav",
+   "group": "mammals",
+   "title": "ParsonRusselBarking",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Growling",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, growling, dog, domestic animals",
+   "author": "akent",
+   "license": "CC BY 3.0",
+   "url": "https://freesound.org/s/178497/",
+   "source": "FSD50K"
+  },
+  {
+   "file": "fsd_mammals_some-dogs-barking-close-to-a-road-in-ana_166489.wav",
+   "group": "mammals",
+   "title": "Some dogs barking close to a road in Anatolia (Turkey)",
+   "seconds": 10.0,
+   "sample_rate": 44100,
+   "labels": [
+    "Bark",
+    "Dog",
+    "Domestic animals and pets",
+    "Animal"
+   ],
+   "src_prompt": "a field recording of bark, dog, domestic animals",
+   "author": "felix.blume",
+   "license": "CC0",
+   "url": "https://freesound.org/s/166489/",
+   "source": "FSD50K"
+  }
+ ]
+}

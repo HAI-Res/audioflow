@@ -1,0 +1,13 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.wav
+*.flac
+*.mp3
+*.env
+hub/history/
+hub-jobs.jsonl
+flowedit_out/

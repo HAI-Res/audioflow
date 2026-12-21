@@ -1,0 +1,30 @@
+[project]
+name = "flowedit-omni"
+version = "0.1.0"
+description = "Qwen3-Omni server beside FlowEdit: describe an input clip, rewrite prompts into Stable Audio caption style"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "torch>=2.8.0",
+    "torchvision>=0.23.0",
+    "transformers>=4.57.0",
+    "accelerate>=1.10.0",
+    "qwen-omni-utils>=0.0.8",
+    "soundfile>=0.13.1",
+    "librosa>=0.10",        # qwen-omni-utils loads audio through librosa/audioread
+    "audioread>=3.0",
+    "bitsandbytes>=0.45",   # --quant 4bit/8bit (dense models only)
+    "kernels>=0.16,<0.17",  # --quant fp8: transformers' finegrained-fp8 matmul kernel
+    "numpy>=1.26",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "huggingface-hub>=0.34",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }

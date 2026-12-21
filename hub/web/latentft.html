@@ -1,0 +1,2139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatentFT</title>
+<style>
+/* Same look and conventions as the FlowEdit page (index.html). No transitions or animations. */
+:root{
+  --bg:#F1F3F5; --surface:#FFFFFF; --ink:#1B222B; --muted:#5B6672; --line:#D3D9DF; --soft:#E7EBEF;
+  --accent:#0F7F79; --accent-ink:#FFFFFF; --warn:#9A3B2E; --ok:#2E7D4F; --res:#B8651B; --ca:#C2570C; --ca-ink:#FFFFFF; --cb:#1E5BC6; --cb-ink:#FFFFFF;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12171C; --surface:#1A2128; --ink:#E6EAEE; --muted:#98A3AE; --line:#2E3842; --soft:#232C35;
+         --accent:#3FBDB4; --accent-ink:#0F1A19; --warn:#E07B6B; --ok:#63C287; --res:#E39A4E; --ca:#F59E4B; --ca-ink:#1F1206; --cb:#6AA8F7; --cb-ink:#0B1A2E; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;padding:24px 16px 64px}
+main{max-width:860px;margin:0 auto;display:grid;gap:18px;min-width:0}
+h1{font-size:1.5rem;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+h3{font-size:.95rem;margin:0 0 6px;font-weight:600}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+p{margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;min-width:0}
+.row > label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);min-width:0}
+input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-width:0;max-width:100%}
+input[type=number]{width:6em;font-variant-numeric:tabular-nums}
+input[type=file]{max-width:100%;font-size:.85rem}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.status{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;color:var(--muted);white-space:pre-wrap;min-height:1.4em;overflow-wrap:anywhere}
+.status.err{color:var(--warn)} .status.ok{color:var(--ok)}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.health{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.health b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--muted);margin-right:.4em;vertical-align:baseline}
+.dot.up{background:var(--ok)} .dot.down{background:var(--warn)}
+.nblink{font-size:.9rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:6px 12px;background:var(--surface)}
+.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;width:max-content;max-width:100%}
+.tabs button{border:0;border-radius:0;background:var(--surface);color:var(--muted);padding:7px 16px}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);outline:0}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.explain{font-size:.9rem}
+.explain p{margin:6px 0}
+/* clip card */
+.clip{display:grid;gap:8px;min-width:0}
+.clip + .clip{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.clip .tag{display:inline-block;font:600 .75rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 7px;border-radius:4px;background:var(--accent);color:var(--accent-ink);margin-right:6px}
+.clip .tag{background:var(--ca);color:var(--ca-ink)}
+.clip.isB .tag{background:var(--cb);color:var(--cb-ink)}
+.wavewrap{position:relative;touch-action:none;user-select:none}
+.wavewrap canvas{display:block;width:100%;height:80px;background:var(--bg);border:1px solid var(--line);border-radius:5px;cursor:grab}
+.credit{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.credit a{color:var(--accent)}
+.liblist{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.librow{display:grid;grid-template-columns:minmax(0,1fr) 7em 4em;gap:0 10px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:.85rem;cursor:pointer}
+.librow:last-child{border-bottom:0}
+.librow:hover{background:var(--soft)}
+.librow[aria-selected="true"]{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.librow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.librow .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.librow{grid-template-columns:4.2em minmax(0,1fr) 13em 4em 1.8em;align-items:center;user-select:none}
+.librow .pl{font:600 .7rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.04em}
+.librow.playing{background:var(--accent);color:var(--accent-ink)}
+.librow.playing:hover{background:var(--accent)}
+.librow.albumrow{font-weight:600}
+.librow.albumrow .pl{font:600 .85rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-transform:none}
+.librow.inalbum>span:nth-child(2){padding-left:1.2em}
+.librow.playing .mono,.librow.playing .lstar{color:var(--accent-ink)}
+.librow.playing .pl::before{content:"playing"}
+.librow.loading .pl::before{content:"…";color:var(--muted)}
+.librow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.librow .lstar,.cstar{border:0;background:none;padding:0 2px;font-size:1.05rem;line-height:1;color:var(--muted);font-weight:400}
+.librow .lstar[aria-pressed="true"],.cstar[aria-pressed="true"]{color:var(--res);outline:0}
+
+@media (max-width:520px){.librow{grid-template-columns:3.8em minmax(0,1fr) 3.5em 1.8em}.librow .genre{display:none}}
+/* bands */
+.bands{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px}
+@media (max-width:560px){.bands{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.band{display:grid;grid-template-rows:56px auto;gap:3px;padding:5px 4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;text-align:center;font-weight:500;min-width:0;color:var(--ink)}
+.band .bar{position:relative;background:transparent;border-radius:3px;overflow:hidden}
+.band .bar i{position:absolute;left:18%;right:18%;bottom:0;background:var(--line);border-radius:2px 2px 0 0}
+.band .num{font:600 .8rem/1.1 ui-monospace,SFMono-Regular,Menlo,monospace}
+.band .hz{font:.68rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere}
+.band .mus{font-size:.7rem;line-height:1.2;color:var(--muted);min-height:1.2em;overflow-wrap:anywhere}
+.band .mus b{color:var(--res);font-weight:600}
+.band.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.band.on .hz,.band.on .mus{color:var(--accent-ink);opacity:.85}
+.band.on .mus b{color:var(--accent-ink)}
+.band.on .bar i{background:var(--accent-ink);opacity:.6}
+.band.asB{background:var(--cb);border-color:var(--cb);color:var(--cb-ink)}
+.band.asB .hz,.band.asB .mus{color:var(--cb-ink);opacity:.85}
+.band.asB .mus b{color:var(--cb-ink)}
+.band.asB .bar i{background:var(--cb-ink);opacity:.6}
+.band.asA{background:var(--ca);border-color:var(--ca);color:var(--ca-ink)}
+.band.asA .hz,.band.asA .mus{color:var(--ca-ink);opacity:.85}
+.band.asA .mus b{color:var(--ca-ink)}
+.band.asA .bar i{background:var(--ca-ink);opacity:.6}
+/* views */
+.views{display:grid;gap:12px;margin-top:6px}
+.view h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:.85rem;margin:0 0 4px}
+.view h3 span{font-weight:400;color:var(--muted);font-size:.8rem}
+.view canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:5px}
+#spec{height:220px} #specOv{height:22px;margin-top:4px;cursor:pointer;touch-action:none} #lanes{height:96px}
+.specctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted);font-weight:400}
+.specctl select{padding:3px 6px;font-size:.8rem}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.rates{grid-template-columns:1fr}}
+.rates canvas{height:200px}
+.lanekey{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.lanekey i{display:inline-block;width:1.2em;height:3px;vertical-align:3px;margin-right:4px;border-radius:2px}
+.corr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;color:var(--ink)}
+.band .who{font:700 .8rem/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+/* player */
+.player{display:grid;gap:10px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}
+.srcs button{font-weight:500;padding:6px 11px;font-size:.88rem}
+.srcs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:0}
+.sweep{display:grid;gap:6px}
+.sweep input[type=range]{width:100%}
+/* the sweep sliders' visible knob is .sknob, moved only by the stepped painter (motion limit); the browser's own
+   thumb, which follows the pointer at full rate while dragging, is made invisible but still takes the input */
+.swrap{position:relative}
+.swrap input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;margin:0;display:block}
+.swrap input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.swrap input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.swrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;opacity:0;cursor:grab}
+.swrap input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;opacity:0;cursor:grab}
+.swrap input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sknob{position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:var(--accent);pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
+.ticks{display:grid;font:.7rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:center}
+.readout{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}
+a.dl{color:var(--accent);font-size:.88rem}
+#dlAll{margin-left:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;vertical-align:-1px;margin-right:4px}
+</style>
+</head>
+<body>
+<main>
+  <header class="row" style="justify-content:space-between;align-items:center">
+    <div class="row" style="align-items:center;gap:18px"><h1>LatentFT</h1>
+      <nav class="tabs" role="tablist"><button role="tab" id="tabEq" aria-selected="true">Timescale EQ</button><button role="tab" id="tabBlend" aria-selected="false">Blend</button></nav>
+      <a class="nblink" href="https://github.com/HAI-Res/latentft-class" title="the lab notebook: every rate bin, blends, the latent, bulk renders">Notebook</a>
+      <a class="nblink" href="https://github.com/HAI-Res/latentft-class/blob/main/2-render-in-python/docs/API.md" title="the wire format, for SuperCollider, Max, curl or your own client">API</a>
+      <a class="nblink" href="/" title="the FlowEdit app on the same hub">FlowEdit ↗</a></div>
+    <div class="health"><span><span class="dot" id="hdot"></span><b id="hgpu">–</b></span><span id="hnames" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></span><span><b id="hqueue">–</b> waiting</span></div>
+  </header>
+
+  <section>
+    <div class="row">
+      <label>Token <input type="text" id="token" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="your sign-in link fills this in" style="width:22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></label>
+      <label>Your name <input type="text" id="client" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="shown in the queue" style="width:14em"></label>
+    </div>
+    <p class="hint" id="meLine">The same token as the FlowEdit page. Remembered in this browser only.</p>
+    <details id="histBox" hidden><summary>My sessions</summary>
+      <div class="liblist" id="histList" style="max-height:18em;overflow:auto;margin-top:6px"></div>
+      <div class="row" style="align-items:center;margin-top:6px"><button id="histMore" hidden>Show more</button><span class="status" id="histStatus"></span></div>
+    </details>
+  </section>
+
+  <section class="explain">
+    <p>LatentFT (Wang &amp; Huang, ICLR 2026) encodes about 6 seconds of audio into a latent: 80 channels that change 86 times a second. Take the Fourier transform of each channel along time and you get its <b>rate axis</b>: how fast things change, from 0 to 43 Hz. Slow rates are bars and phrases, fast rates are 16th notes, rolls and attacks.</p>
+    <p>The page splits that axis into the paper's <b>8 bands</b>, each an octave wide except the lowest two. You choose which bands to keep. The decoder is generative: whatever you remove, it fills back in with something plausible, so this is not a filter on the sound. Band 1 also carries each channel's average, which is the overall timbre and level.</p>
+    <details><summary>More detail</summary>
+      <p>The output comes from a BigVGAN vocoder at 22.05 kHz, so nothing above 11 kHz survives. "What the model hears" is your clip through that vocoder with no model in between: the best any render can sound.</p>
+      <p>In <b>Blend</b>, each clip's latent is cut to its own bands and the sampler follows both at once, weighted equally. Measured on two songs, the rhythm follows whichever clip supplies bands 5 to 8 (8th notes and faster). With clip A's bands 1–4 and B's bands 5–8, the onset pattern matched B at 0.86 and A at 0.10. The reverse matched A at 0.95 and B at 0.07.</p>
+      <p>Every render of one analysis starts from the same noise, which is why neighbouring renders crossfade smoothly. Mono uses Mason Wang's paper checkpoint on a downmix. Stereo uses stereo-v1, a fine-tune that sees left and right together. U-Net is the paper's other checkpoint, with a U-Net encoder in place of the pointwise one; it runs in full precision and is slower.</p>
+      <p>Prefer code, or want finer control than 8 bands? The <a href="https://github.com/HAI-Res/latentft-class">lab notebook</a> addresses every rate bin (Hz ranges, single bins, a gain per bin, blend weights, the raw latent) through the same service; the <a href="https://github.com/HAI-Res/latentft-class/blob/main/2-render-in-python/docs/API.md">API reference</a> is the wire format for other clients.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>1 · Model</h2>
+    <div class="row" style="align-items:center">
+      <div class="srcs" role="group" aria-label="model"><button id="mMono" aria-pressed="true">Mono · paper model</button><button id="mStereo" aria-pressed="false">Stereo · stereo-v1</button><button id="mUnet" aria-pressed="false">Mono · U-Net encoder</button></div>
+      <label>seed <input type="number" id="seed" value="0" min="0" max="999999" step="1"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Clips</h2>
+    <div id="clipA"></div>
+    <div id="clipB" hidden></div>
+  </section>
+
+  <!-- Timescale EQ -->
+  <section id="viewEq">
+    <h2>3 · Timescale EQ</h2>
+    <div class="row" style="align-items:center">
+      <button id="eqAnalyze" class="primary" disabled>Analyze</button>
+      <span class="status" id="eqStatus">Pick a clip, then Analyze: 27 renders, about 20 s on the GPU per model window.</span>
+    </div>
+    <div class="bands" id="eqBands"></div>
+    <p class="hint" id="eqBpm">Click bands to keep or remove them. Bars show how much of the clip's latent energy sits in each band (after Analyze).</p>
+    <div class="row" style="align-items:center;margin-top:8px">
+      <button id="eqRenderOne" hidden>Render this combination</button><span class="status" id="eqOneStatus"></span>
+    </div>
+    <div class="sweep" id="eqSweep" hidden>
+      <div class="row" style="align-items:end">
+        <label>sweep <select id="eqMode"><option value="lowpass">low-pass: keep bands 1…k</option><option value="highpass">high-pass: keep bands k…8</option><option value="solo">solo: keep only band k</option><option value="notch">notch: remove only band k</option></select></label>
+        <button id="eqAuto">Auto-sweep</button>
+        <label>seconds per band <input type="number" id="eqSpeed" value="3" min="0.5" max="30" step="0.5"></label>
+        <span class="readout" id="eqReadout"></span>
+      </div>
+      <div class="swrap"><input type="range" id="eqSlider" min="0" max="7" step="0.01" value="7" aria-label="sweep position"><span class="sknob" id="eqKnob" aria-hidden="true"></span></div>
+      <div class="ticks" id="eqTicks" style="grid-template-columns:repeat(8,1fr)"></div>
+    </div>
+  </section>
+
+  <!-- Blend -->
+  <section id="viewBlend" hidden>
+    <h2>3 · Blend</h2>
+    <div id="pairBox" hidden style="margin-bottom:12px">
+      <div class="row" style="align-items:end">
+        <label>suggested pairs <select id="pairSel"><option value="">choose a pair…</option></select></label>
+        <span class="status" id="pairStatus"></span>
+      </div>
+      <div id="pairText" hidden style="margin-top:6px;font-size:.88rem;display:grid;gap:3px">
+        <div><b>Why:</b> <span id="pairWhy"></span></div>
+        <div><b>Listen for:</b> <span id="pairListen"></span></div>
+        <div class="row" id="pairAlso" style="align-items:center;gap:6px;margin-top:3px"></div>
+      </div>
+    </div>
+    <div class="row" style="align-items:center">
+      <button id="blAnalyze" class="primary" disabled>Analyze blend</button>
+      <span class="status" id="blStatus">Pick clips A and B, then Analyze blend: 16 renders, about 15 s on the GPU per model window.</span>
+    </div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--ca)"></i>band from A</span><span><i style="background:var(--cb)"></i>band from B</span></div>
+    <div class="bands" id="blBands"></div>
+    <p class="hint" id="blBpm">Click a band to take it from the other clip.</p>
+    <div class="row" style="align-items:center;margin-top:8px">
+      <button id="blRenderOne" hidden>Render this blend</button><span class="status" id="blOneStatus"></span>
+    </div>
+    <div class="sweep" id="blSweep" hidden>
+      <div class="row" style="align-items:end">
+        <button id="blSwap" aria-pressed="false">Swap: <span id="blSwapLab">A slow + B fast</span></button>
+        <button id="blAuto">Auto-sweep</button>
+        <label>seconds per step <input type="number" id="blSpeed" value="3" min="0.5" max="30" step="0.5"></label>
+        <span class="readout" id="blReadout"></span>
+      </div>
+      <div class="swrap"><input type="range" id="blSlider" min="0" max="8" step="0.01" value="4" aria-label="crossover position"><span class="sknob" id="blKnob" aria-hidden="true"></span></div>
+      <div class="ticks" id="blTicks" style="grid-template-columns:repeat(9,1fr)"></div>
+      <p class="hint" id="blTickHint">Position k takes the k slowest bands from the first clip named on the Swap button and the rest from the other: 0 is all of one clip, 8 all of the other.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · Listen</h2>
+    <div class="player">
+      <div class="row" style="align-items:center">
+        <button id="play" class="primary" disabled style="min-width:5em">▶ Play</button>
+        <div class="srcs" id="srcs"></div>
+      </div>
+      <div class="row" style="align-items:center;justify-content:space-between"><span class="row" style="align-items:center"><span class="readout" id="nowPlaying"></span><a class="dl" id="dl" hidden download>Download</a><a class="dl" id="dlAll" hidden href="#" title="every render of this analysis, the original clip(s) and what the model hears, as one zip">Download all (zip)</a></span>
+        <span class="srcs" id="motionSel" title="how often moving visuals may update"><span class="readout" style="align-self:center">motion</span><button data-m="4">4/s</button><button data-m="1">1/s</button><button data-m="off">off</button></span></div>
+      <p class="hint">Everything loops the same selection (clip A's loop length), in sync, so switching keeps your place.</p>
+      <div class="views">
+        <div class="view"><h3>Spectrogram <span id="specLab">of what is playing</span>
+            <span class="specctl"><label>show <select id="specZoom"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="4">4 s</option><option value="0">whole selection</option></select></label>
+              <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="specFollow" checked> follow playhead</label><span class="readout" id="specPageLab"></span></span></h3>
+          <canvas id="spec" aria-label="constant-Q spectrogram: time across, pitch up, C octaves labelled on the left"></canvas>
+          <canvas id="specOv" aria-label="the whole selection: click or drag to choose which part the spectrogram shows"></canvas>
+          <p class="hint" style="margin-top:3px">Constant-Q: 24 rows per octave, so every octave is the same height and notes sit on fixed rows (C4 = middle C, 262 Hz). High rows use short windows (attacks show as sharp vertical edges); low rows use long ones. The view turns pages; it never scrolls.</p></div>
+        <div class="view"><h3>Rhythm <span>onset strength: how much new sound starts at each moment</span></h3><canvas id="lanes"></canvas>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-top:4px"><div class="lanekey" id="laneKey"></div><span class="corr" id="laneCorr"></span></div></div>
+        <div class="view"><h3>Rate axis <span>the model's own picture: x = rate (log Hz), y = latent channel, colour = dB</span></h3>
+          <div class="rates">
+            <div><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:3px"><span class="readout" id="rateInLab">input (what the model hears)</span>
+              <span class="srcs" id="rateWhich" hidden><button id="rwA" aria-pressed="true">A</button><button id="rwB" aria-pressed="false">B</button></span></div><canvas id="rateIn"></canvas></div>
+            <div><div class="row" style="margin-bottom:3px"><span class="readout" id="rateOutLab">render</span></div><canvas id="rateOut"></canvas></div>
+          </div>
+          <p class="hint" id="rateHint">Outlined bands are the ones kept from the input; everything else the decoder made up.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const SR = 22050, CLIP = 131072, CLIP_S = CLIP / SR;          // the model's window: 512 frames x hop 256
+const BIN_HZ = (SR / 256) / 1024;                            // 0.0841 Hz between rate-axis bins
+const EDGES = [0, 4, 8, 16, 32, 64, 128, 256, 513];          // paper's log bands (demo/latentft_demo.py)
+const NAMES = ['slower than a bar', 'bar', 'half note', 'beat', '8th', '16th', '32nd', 'attacks'];
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8];
+const MAX_REC_S = 20;
+const BANDS = ALL.map(k => ({band: k, lo: EDGES[k - 1] * BIN_HZ, hi: Math.min(EDGES[k], 512) * BIN_HZ}));
+const fmtHz = v => v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0);
+
+// ---------- remembered fields: the SAME keys as the FlowEdit page ----------
+for (const id of ['token', 'client']) {
+  try { const v = localStorage.getItem('fe.' + id); if (v) $(id).value = v; } catch (e) {}
+  $(id).addEventListener('change', () => { try { localStorage.setItem('fe.' + id, $(id).value.trim()); } catch (e) {} });
+}
+(() => {   // sign-in link: …/latentft#token=XYZ
+  const m = location.hash.match(/(?:^#|&)token=([^&]+)/);
+  if (!m) return;
+  $('token').value = decodeURIComponent(m[1]);
+  try { localStorage.setItem('fe.token', $('token').value); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+async function whoAmI() {
+  const token = $('token').value.trim();
+  let me = {};
+  if (token) { try { me = await (await fetch('/me', {headers: {'Authorization': 'Bearer ' + token}, cache: 'no-store'})).json(); } catch (e) {} }
+  $('histBox').hidden = !me.personal; if (me.personal && $('histBox').open) loadHistory(true);
+  $('meLine').textContent = me.personal ? `Signed in as ${me.name}.` :
+    token ? 'Token set. Remembered in this browser only.' : 'Open your sign-in link, or paste the class token. It is the same token as the FlowEdit page.';
+}
+let meTimer = null;
+$('token').addEventListener('input', () => { clearTimeout(meTimer); meTimer = setTimeout(() => { try { localStorage.setItem('fe.token', $('token').value.trim()); } catch (e) {} whoAmI(); }, 400); });
+whoAmI();
+function authHeaders() {
+  return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + $('token').value.trim(),
+          'X-FlowEdit-Client': ($('client').value || 'latentft-web').slice(0, 64)};
+}
+
+// ---------- health ----------
+let gpuOnline = false, modelsOnline = new Set();
+const MODEL_BTNS = [['mMono', 'mono'], ['mStereo', 'stereo'], ['mUnet', 'unet']];
+async function pollHealth() {
+  try {
+    const h = await (await fetch('/health', {cache: 'no-store'})).json();
+    gpuOnline = (h.kinds_online || []).includes('latentft');
+    // which models are online: workers advertise lft:NAME features; a worker advertising none holds mono + stereo
+    const lft = (h.workers || []).filter(w => (w.kinds || []).includes('latentft'));
+    modelsOnline = new Set();
+    for (const w of lft) { const held = (w.features || []).filter(f => f.startsWith('lft:')).map(f => f.slice(4)); (held.length ? held : ['mono', 'stereo']).forEach(m => modelsOnline.add(m)); }
+    for (const [id, name] of MODEL_BTNS) { const off = lft.length > 0 && !modelsOnline.has(name); $(id).disabled = off; $(id).title = off ? `no online worker holds the ${name} model right now` : ''; }
+    $('hdot').className = 'dot ' + (gpuOnline ? 'up' : 'down');
+    $('hgpu').textContent = gpuOnline ? 'LatentFT GPU online' : 'no LatentFT GPU online';
+    $('hnames').textContent = (h.workers || []).filter(w => (w.kinds || []).includes('latentft')).map(w => w.name + (w.busy ? '*' : '')).join('  ');
+    $('hqueue').textContent = h.pending + (h.running ? ` (+${h.running} rendering)` : '');
+  } catch (e) { $('hdot').className = 'dot down'; $('hgpu').textContent = 'hub unreachable'; }
+  setTimeout(pollHealth, busy ? 2000 : 8000);
+}
+
+// ---------- audio ----------
+let ac = null, master = null;
+function ctx() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination); }
+  return ac;
+}
+function b64(ab) { let s = ''; const u = new Uint8Array(ab); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+function encodeWav(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, bytes = 44 + n * ch * 2;
+  const ab = new ArrayBuffer(bytes), v = new DataView(ab);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, bytes - 8, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true);
+  v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * ch * 2, true);
+  const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) {
+    const s = Math.max(-1, Math.min(1, chans[c][i])); v.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2;
+  }
+  return ab;
+}
+// A selection of a clip -> AudioBuffer at 22.05 kHz, channels kept (max 2). `lenS` of audio from `startS`;
+// a source shorter than that is padded with silence. With `tileTo` (samples), the segment repeats to fill it.
+async function cutSel(buf, startS, lenS, tileTo) {
+  const ch = Math.min(2, buf.numberOfChannels);
+  const seg = Math.max(0.01, Math.min(lenS, buf.duration - startS));
+  const n = tileTo || Math.round(lenS * SR);
+  const off = new OfflineAudioContext(ch, n, SR);
+  let src = buf;
+  if (buf.numberOfChannels > 2) {
+    src = ctx().createBuffer(2, buf.length, buf.sampleRate);
+    src.copyToChannel(buf.getChannelData(0), 0); src.copyToChannel(buf.getChannelData(1), 1);
+  }
+  const reps = tileTo ? Math.ceil(n / SR / seg) : 1;
+  for (let k = 0; k < reps; k++) {
+    const s = off.createBufferSource(); s.buffer = src; s.connect(off.destination);
+    s.start(k * seg, Math.max(0, startS), seg);
+  }
+  return await off.startRendering();
+}
+// ---------- deterministic audio for library clips (the hub's shared result cache) ----------
+// The hub answers a POST /latentft whose body is byte-identical to an earlier one from its cache, so a library or
+// featured clip must become the same bytes in every browser and engine. decodeAudioData and OfflineAudioContext
+// resample differently per engine, so library clips never go through them on the way to the request: the WAV is
+// parsed here, resampled with integer-only arithmetic, cut at integer sample indices and re-encoded with a fixed
+// 44-byte header. Uploads and recordings keep the browser path; they are unique anyway.
+// HB: 63-tap Kaiser (beta 8) half-band lowpass in Q15, summing to exactly 32768 (unity DC gain); precomputed so no
+// Math.sin/cos (whose last bits may differ between engines) runs here. Flat to 9 kHz, -6 dB at 11.025 kHz, -71 dB
+// by 13 kHz at a 44.1-kHz input. Every sum is an exact integer (< 2^53), so the output is the same everywhere.
+const HB = [-1,0,4,0,-10,0,21,0,-40,0,70,0,-116,0,182,0,-274,0,404,0,-583,0,840,0,-1228,0,1892,0,-3357,0,10390,16380,10390,0,-3357,0,1892,0,-1228,0,840,0,-583,0,404,0,-274,0,182,0,-116,0,70,0,-40,0,21,0,-10,0,4,0,-1];
+const HB_C = (HB.length - 1) / 2;
+function parseWav(ab) {           // -> {sr, ch: [Int16Array per channel]}; PCM 8/16/24/32-bit, float32, extensible
+  const v = new DataView(ab);
+  const tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (v.byteLength < 12 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error('not a WAV file');
+  let o = 12, fmt = null, data = null;
+  while (o + 8 <= v.byteLength) {
+    const id = tag(o), len = v.getUint32(o + 4, true);
+    if (id === 'fmt ') {
+      let code = v.getUint16(o + 8, true);
+      if (code === 0xFFFE && len >= 26) code = v.getUint16(o + 32, true);     // WAVE_FORMAT_EXTENSIBLE: sub-format
+      fmt = {code, nch: v.getUint16(o + 10, true), sr: v.getUint32(o + 12, true), bits: v.getUint16(o + 22, true)};
+    } else if (id === 'data') { data = {off: o + 8, len: Math.min(len, v.byteLength - o - 8)}; break; }
+    o += 8 + len + (len & 1);
+  }
+  if (!fmt || !data) throw new Error('WAV without fmt/data');
+  const bps = fmt.bits / 8, nch = fmt.nch, n = Math.floor(data.len / (bps * nch)), keep = Math.min(2, nch);
+  const ch = []; for (let c = 0; c < keep; c++) ch.push(new Int16Array(n));
+  const clamp = x => x > 32767 ? 32767 : x < -32768 ? -32768 : x;
+  for (let i = 0; i < n; i++) for (let c = 0; c < keep; c++) {
+    const p = data.off + (i * nch + c) * bps;
+    let x;
+    if (fmt.code === 3 && fmt.bits === 32) x = clamp(Math.round(v.getFloat32(p, true) * 32767));
+    else if (fmt.bits === 16) x = v.getInt16(p, true);
+    else if (fmt.bits === 24) { const u = v.getUint8(p) | (v.getUint8(p + 1) << 8) | (v.getInt8(p + 2) << 16); x = clamp(Math.round(u / 256)); }
+    else if (fmt.bits === 32) x = clamp(Math.round(v.getInt32(p, true) / 65536));
+    else if (fmt.bits === 8) x = (v.getUint8(p) - 128) * 256;
+    else throw new Error(`unsupported WAV: ${fmt.bits}-bit format ${fmt.code}`);
+    ch[c][i] = x;
+  }
+  return {sr: fmt.sr, ch};
+}
+function to22k(pcm) {             // integer-only resampling to the model's 22.05 kHz
+  if (pcm.sr === SR) return pcm;
+  const clamp = x => x > 32767 ? 32767 : x < -32768 ? -32768 : x;
+  if (pcm.sr === 2 * SR) {          // exact 2:1: half-band FIR, keep every other sample
+    return {sr: SR, ch: pcm.ch.map(x => {
+      const n = x.length, m = Math.ceil(n / 2), y = new Int16Array(m);
+      for (let k = 0; k < m; k++) {
+        let acc = 0; const c0 = 2 * k - HB_C;
+        for (let j = 0; j < HB.length; j++) { const t = c0 + j; if (t >= 0 && t < n) acc += HB[j] * x[t]; }
+        y[k] = clamp(Math.round(acc / 32768));
+      }
+      return y;
+    })};
+  }
+  // any other rate: linear interpolation at exact rational positions (fixed kernel, integer weights)
+  return {sr: SR, ch: pcm.ch.map(x => {
+    const n = x.length, m = Math.max(1, Math.floor((n - 1) * SR / pcm.sr) + 1), y = new Int16Array(m);
+    for (let i = 0; i < m; i++) {
+      const num = i * pcm.sr, idx = Math.floor(num / SR), r = num - idx * SR;
+      const a = x[idx] || 0, b = idx + 1 < n ? x[idx + 1] : a;
+      y[i] = clamp(Math.round((a * (SR - r) + b * r) / SR));
+    }
+    return y;
+  })};
+}
+function pcmCut(ch, start, n, seg) {   // n samples from integer index `start`; zero-padded, or a `seg`-long piece tiled
+  return ch.map(x => {
+    const y = new Int16Array(n), len = seg || n;
+    for (let i = 0; i < n; i++) { const t = start + (i % len); y[i] = t < x.length ? x[t] : 0; }
+    return y;
+  });
+}
+function wavBytes(ch) {           // 16-bit PCM at 22.05 kHz with a fixed header: same samples -> same bytes
+  const nc = ch.length, n = ch[0].length, bytes = 44 + n * nc * 2, ab = new ArrayBuffer(bytes), v = new DataView(ab);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, bytes - 8, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, nc, true); v.setUint32(24, SR, true); v.setUint32(28, SR * nc * 2, true);
+  v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * nc * 2, true);
+  let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) { v.setInt16(o, ch[c][i], true); o += 2; }
+  return ab;
+}
+async function mp3Pcm(ab) {      // class tracks are 22.05-kHz MP3s (a fifth of the WAV size): the browser decodes at the
+  // model's rate, so nothing is resampled, and the result is rounded to 16-bit like a WAV. Decoders may differ in the
+  // last bit between engines, which only costs a shared-cache hit across browsers, never a wrong render.
+  const b = await new OfflineAudioContext(2, 1, SR).decodeAudioData(ab);
+  const ch = [0, 1].map(c => {
+    const x = b.getChannelData(Math.min(c, b.numberOfChannels - 1)), y = new Int16Array(x.length);
+    for (let i = 0; i < x.length; i++) { const v = Math.round(x[i] * 32768); y[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : v; }
+    return y;
+  });
+  return {sr: SR, ch};
+}
+function pcmBuffer(ch) {          // for drawing and previews only (never sent)
+  const b = ctx().createBuffer(ch.length, Math.max(1, ch[0].length), SR);
+  ch.forEach((x, c) => { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) d[i] = x[i] / 32768; });
+  return b;
+}
+
+const MAX_SEL = 30;                          // the worker's ceiling (seconds)
+const DEFAULT_SEL = 20;                      // a new clip's selection: two thirds of the GPU time and download of 30 s
+const OVERLAP = 0.25;                        // the worker's crossfade between model windows
+const nWindows = L => Math.max(1, Math.ceil((L - OVERLAP) / (CLIP_S - OVERLAP)));
+
+// ---------- clip cards (A, and B in Blend) ----------
+// ---------- datasets: where library items come from ----------
+// "featured" is the hub's static loops manifest, filtered here. The others are the hub's library search API
+// (/library/search, /library/genres, /library/clip), filtered and paged on the server; each is hidden when the
+// hub has no library index (404). All items are normalised to one shape: id, title, bpm, genre, group, credit,
+// license, license_url, url (credit page), seconds, best_start_s, loop_s, quality, labels, species, source.
+const FSLD_GROUPS = [['', 'all'], ['drums', 'drums only'], ['beats', 'full beats'], ['tonal', 'tonal (bass, synth, keys)']];
+const SRC_NAME = {tracks: 'class tracks', featured: 'Freesound', fsld: 'Freesound Loop Dataset', fma: 'Free Music Archive', fsd50k: 'FSD50K (Freesound)', xenocanto: 'xeno-canto'};
+const PAGE = 100;
+const remoteItem = r => ({id: r.id, title: r.title || r.id, bpm: r.bpm || null, genre: r.genre || '', group: r.grp || '',
+  credit: r.author || '', license: r.license || '', license_url: r.license_url || '', url: r.url || '',
+  seconds: r.duration_s || null, best_start_s: r.best_start_s || 0, loop_s: r.loop_s || null, quality: r.quality || '',
+  labels: r.labels, species: r.species, source: r.source});
+function clipUrl(l) {          // what to fetch for a library item: the whole loop, or up to 30 s from the best start
+  const dur = l.seconds || 30;
+  let start = 0, sec = Math.min(30, dur);
+  if (l.source === 'fsld') sec = Math.min(47, dur);                     // whole file: a seamless loop
+  else if (l.source === 'fsd50k' || l.source === 'xenocanto') { start = Math.max(0, l.best_start_s || 0); sec = Math.max(1, Math.min(30, dur - start)); }
+  return `/library/clip/${encodeURIComponent(l.id)}?start=${start.toFixed(2)}&seconds=${sec.toFixed(2)}`;
+}
+const DATASETS = {
+  starred: {label: '★ Starred', available: true, local: true, stars: true, groups: null, genres: null, tempo: false, search: true,
+    audioUrl: l => l.fetch},
+  tracks: {label: 'Class tracks', available: true, local: true, items: null, groups: null, genres: null, plain: true, tempo: false, search: true,
+    async list() {            // a few whole pieces picked for the class (/loops/tracks.json, demo/build_tracks.py)
+      const r = await fetch('/loops/tracks.json', {cache: 'no-store'});
+      if (!r.ok) return null;
+      const m = await r.json();
+      if (!Array.isArray(m.tracks) || !m.tracks.length) return null;
+      this.label = `Class tracks (${m.tracks.length})`;
+      return m.tracks.map(l => ({...l, source: l.file.startsWith('loops/') ? 'featured' : 'tracks', loop_s: l.loop_seconds || null}));
+    },
+    audioUrl: l => new URL(l.file, new URL('/loops/tracks.json', location.href))},
+  featured: {label: 'Featured loops', available: true, local: true, items: null, groups: FSLD_GROUPS, genres: 'local', tempo: true, search: true,
+    async list() {
+      const r = await fetch('/loops/manifest.json', {cache: 'no-store'});
+      if (!r.ok) return null;
+      const m = await r.json();
+      if (!Array.isArray(m.loops) || !m.loops.length) return null;
+      this.label = `Featured loops (${m.loops.length})`;
+      return m.loops.map(l => ({...l, source: 'featured', loop_s: l.loop_seconds || null}));
+    },
+    audioUrl: l => new URL(l.file, new URL('/loops/manifest.json', location.href))},   // relative to the manifest
+  loops: {label: 'Loops (Freesound Loop Dataset, ~6,900)', available: false, sources: [['fsld', '']], groups: FSLD_GROUPS, genres: 'fsld', tempo: true, search: true, audioUrl: clipUrl},
+  music: {label: 'Music (Free Music Archive, ~5,200)', available: false, sources: [['fma', '']], groups: null, genres: 'fma', tempo: true, search: true, audioUrl: clipUrl},
+  jamendo: {label: 'Music (MTG-Jamendo, the model\'s training music, ~3,200)', available: false, sources: [['jamendo', '']], groups: null, genres: 'jamendo', tempo: true, search: true, audioUrl: clipUrl},
+  sounds: {label: 'Sounds (FSD50K + xeno-canto)', available: false, sources: [['fsd50k', 'FSD50K: everyday sounds'], ['xenocanto', 'xeno-canto: birds and animals']], groups: null, genres: null, tempo: false, search: true, audioUrl: clipUrl},
+};
+const libItems = ds => (DATASETS[ds] && DATASETS[ds].items) || null;
+const DS_SHORT = {tracks: 'Class tracks', featured: 'Featured', loops: 'FSLD loops', music: 'FMA music', jamendo: 'Jamendo music', sounds: 'Sounds'};
+
+// ---------- stars ----------
+// Stars are per-browser for now (localStorage "lft.stars"); they are meant to move to the person's account (the
+// hub's history DB) later. So each entry is self-contained: enough to list it, credit it and fetch its audio with
+// no search. Without storage (private window, blocked) stars still work for the visit, just not across visits.
+const STAR_KEY = 'lft.stars';
+let stars = (() => { try { const v = JSON.parse(localStorage.getItem(STAR_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+const keyOfItem = l => `${l.origDs || l._ds}:${l.id}`;
+const isStarred = k => stars.some(x => x.key === k);
+function saveStars() { try { localStorage.setItem(STAR_KEY, JSON.stringify(stars)); } catch (e) {} }
+function starEntry(l) {
+  const ds = l.origDs || l._ds, u = new URL(String(l.fetch || DATASETS[ds].audioUrl(l)), location.href);
+  return {key: keyOfItem(l), origDs: ds, id: l.id, title: l.title, credit: l.credit || '', license: l.license || '',
+    license_url: l.license_url || '', url: l.url || '', seconds: l.seconds || null, bpm: l.bpm || null, genre: l.genre || '',
+    group: l.group || '', source: l.source || '', labels: l.labels || '', species: l.species || '', quality: l.quality || '',
+    best_start_s: l.best_start_s || 0, loop_s: l.loop_s || null, fetch: u.pathname + u.search, starred_at: Date.now()};
+}
+function toggleStar(l) {
+  const k = keyOfItem(l), i = stars.findIndex(x => x.key === k);
+  if (i >= 0) stars.splice(i, 1); else stars.push(starEntry(l));
+  saveStars();
+  // update every button for this item in place: starring never re-renders, re-sorts or scrolls a list
+  document.querySelectorAll('[data-star]').forEach(b => { if (b.dataset.star === k) setStarBtn(b, i < 0); });
+  for (const c of clips) c.updateStarCounts();
+}
+function setStarBtn(b, on) { b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'starred: click to unstar' : 'star this'; }
+function matchesQ(l, q) {
+  if (!q) return true;
+  const hay = [l.title, l.genre, ...(l.genres || []), l.credit, l.group, Array.isArray(l.labels) ? l.labels.join(' ') : l.labels, l.species,
+               DS_SHORT[l.origDs] || ''].filter(Boolean).join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+const genreCache = new Map();
+async function remoteGenres(src) {
+  if (genreCache.has(src)) return genreCache.get(src);
+  let g = [];
+  try { const r = await fetch(`/library/genres?source=${src}`, {cache: 'no-store'}); if (r.ok) g = (await r.json()).genres || []; } catch (e) {}
+  genreCache.set(src, g); return g;
+}
+// ---------- suggested blend pairs (/loops/blend_pairs.json; the menu stays hidden without it) ----------
+let pairs = null;
+const DS_OF_SOURCE = {fsld: 'loops', fma: 'music', jamendo: 'jamendo', fsd50k: 'sounds', xenocanto: 'sounds'};
+async function loadPairs() {
+  try { const r = await fetch('/loops/blend_pairs.json', {cache: 'no-store'}); if (!r.ok) return; pairs = await r.json(); } catch (e) { return; }
+  if (!Array.isArray(pairs) || !pairs.length) { pairs = null; return; }
+  for (const [i, pr] of pairs.entries()) $('pairSel').add(new Option(pr.title || pr.slug, String(i)));
+  $('pairBox').hidden = false;
+}
+function pairItem(id, m) {      // a featured loop when the manifest has it (static file), else the hub library clip
+  const num = String(id).split(':').pop(), F = DATASETS.featured.items || [];
+  const f = (m.source === 'fsld' || !m.source) && F.find(l => String(l.id) === num);
+  if (f) return {...f, _ds: 'featured'};
+  const start = +m.start_s || 0;
+  return {id, title: m.title || id, credit: m.credit || '', license: m.license || '', license_url: m.license_url || '', url: m.url || '',
+          bpm: m.bpm || null, genre: m.genre || '', group: '', source: m.source, best_start_s: start, seconds: start + 30,
+          _ds: DS_OF_SOURCE[m.source] || 'loops',
+          fetch: `/library/clip/${encodeURIComponent(id)}?start=${start.toFixed(2)}&seconds=30`};   // the hub stops at the file's end
+}
+function setBlendSplit(split) {
+  blFromB = new Set(split.b || ALL.filter(k => !(split.a || []).includes(k)));
+  blDriving = 'toggles'; stopAuto('bl'); refreshBlend(); applyMix();
+}
+$('pairSel').addEventListener('change', async () => {
+  const pr = pairs && pairs[+$('pairSel').value];
+  $('pairText').hidden = !pr;
+  if (!pr) return;
+  $('pairWhy').textContent = pr.why || ''; $('pairListen').textContent = pr.listen_for || '';
+  const also = $('pairAlso'); also.innerHTML = '';
+  const tries = [pr.split, ...(pr.also_try || [])];
+  also.append(Object.assign(document.createElement('span'), {className: 'readout', textContent: 'try:'}));
+  tries.forEach((sp, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = describe(sp) + (i === 0 ? ' (suggested)' : '');
+    b.style.cssText = 'font-weight:500;padding:4px 10px;font-size:.82rem';
+    b.addEventListener('click', () => setBlendSplit(sp)); also.appendChild(b);
+  });
+  setStatus($('pairStatus'), 'loading both clips…');
+  try {
+    const ia = pairItem(pr.a_id, pr.a || {}), ib = pairItem(pr.b_id, pr.b || {});
+    await Promise.all([clipA.fromLibrary(ia), clipB.fromLibrary(ib)]);
+    const bad = [[clipA, ia, 'A'], [clipB, ib, 'B']].filter(([c, it]) => c.libId !== `${it._ds}:${it.id}`).map(x => x[2]);
+    if (bad.length) throw new Error(`clip ${bad.join(' and ')} did not load`);
+    setBlendSplit(pr.split || {});
+    setStatus($('pairStatus'), 'loaded. Press Analyze blend.', 'ok');
+  } catch (err) { setStatus($('pairStatus'), `could not load the pair: ${err.message || err}`, 'err'); }
+});
+
+async function loadLibrary() {
+  await Promise.all(['tracks', 'featured'].map(async k => {
+    const F = DATASETS[k];
+    try { F.items = await F.list(); } catch (e) { F.items = null; }
+    F.available = !!F.items;
+  }));
+  // a library dataset is offered only if the hub answers its search (404 = no index on this hub)
+  await Promise.all(Object.entries(DATASETS).filter(([, d]) => !d.local).map(async ([, d]) => {
+    try { const r = await fetch(`/library/search?source=${d.sources[0][0]}&limit=1`, {cache: 'no-store'}); d.available = r.ok; }
+    catch (e) { d.available = false; }
+  }));
+  for (const c of clips) c.setDatasetOptions();
+  loadPairs();
+}
+
+class Clip {
+  constructor(el, tag) {
+    this.el = el; this.tag = tag;
+    this.buf = null;          // decoded source (any rate)
+    this.name = '';
+    this.id = '';             // identity of the source, for caches
+    this.startS = 0;
+    this.lenS = CLIP_S;       // A: the loop length everything uses. B follows A (see selLen)
+    this.win = null;          // AudioBuffer at 22.05 kHz: the selection as sent (B: up to A's length)
+    this.play = null;         // what the transport plays for "original": the selection, B tiled to A's length
+    this.winB64 = null;       // the WAV that is sent
+    this.libId = null;
+    this.gen = 0;             // guards against an older cut finishing after a newer one
+    this.cutLen = 0;          // the loop length the current cut was made for
+    el.className = 'clip' + (tag === 'B' ? ' isB' : '');
+    el.innerHTML = `
+      <h3 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="tag">${tag}</span><span data-r="title">no clip yet</span><button class="cstar" data-r="cstar" type="button" hidden>☆</button></h3>
+      <div data-r="libbox" hidden>
+        <div class="row" style="align-items:end">
+          <label>dataset <select data-r="dataset"></select></label>
+          <label data-r="srcbox" hidden>source <select data-r="src"></select></label>
+          <label data-r="groupbox">kind <select data-r="group"></select></label>
+          <label data-r="genrebox">genre <select data-r="genre"><option value="">all</option></select></label>
+          <label data-r="tempobox">tempo <select data-r="tempo"><option value="">any</option><option value="0-100">under 100 BPM</option><option value="100-120">100–120</option><option value="120-130">120–130</option><option value="130-999">over 130</option></select></label>
+          <label data-r="qbox" hidden>search <input type="search" data-r="q" placeholder="words in titles and tags" style="width:13em"></label>
+          <label data-r="staronlybox" style="display:flex;gap:5px;align-items:center;font-size:.85rem"><input type="checkbox" data-r="staronly"> ★ only <span data-r="starcount"></span></label>
+          <span class="status" data-r="libcount"></span>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Double-click a row to listen. Click a row to use it as ${tag}.</p>
+        <div class="liblist" data-r="liblist" role="listbox" style="margin-top:4px"></div>
+        <div class="row" data-r="pager" hidden style="align-items:center;margin-top:6px"><button data-r="pgPrev">‹ previous</button><span class="readout" data-r="pgRead"></span><button data-r="pgNext">next ›</button></div>
+      </div>
+      <div class="row" style="align-items:center">
+        <label>a file <input type="file" accept="audio/*" data-r="file"></label>
+        <button data-r="rec">Record</button><button data-r="stop" disabled>Stop</button>
+      </div>
+      <div class="row" style="align-items:center">
+        <button data-r="prev" class="primary" disabled style="min-width:7.5em">▶ Preview</button>
+        ${tag === 'A'
+          ? `<label style="display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)">loop length <input type="number" data-r="len" min="${CLIP_S.toFixed(2)}" max="${MAX_SEL}" step="0.01" value="${CLIP_S.toFixed(2)}" disabled> s</label>
+             <button data-r="whole" disabled>Whole file</button>`
+          : `<span class="hint" style="margin:0">B uses A's loop length; drag the box to choose where B starts.</span>`}
+        <span class="readout" data-r="cost"></span>
+      </div>
+      <div class="wavewrap"><canvas data-r="wave" width="1600" height="160" aria-label="waveform: drag the box to move the selection${tag === 'A' ? ', drag its edges to change the length' : ''}"></canvas></div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="status" data-r="status">Choose a loop, a file, or record up to ${MAX_REC_S} s.</span>
+        <span class="readout" data-r="winread"></span>
+      </div>
+      <div class="credit" data-r="credit" hidden></div>`;
+    this.r = {};
+    el.querySelectorAll('[data-r]').forEach(n => { this.r[n.dataset.r] = n; });
+    this.r.file.addEventListener('change', e => this.fromFile(e.target.files[0]));
+    this.r.rec.addEventListener('click', () => this.startRec());
+    this.r.stop.addEventListener('click', () => this.stopRec());
+    this.dataset = 'tracks'; this.page = 0; this.searchSeq = 0;
+    const refilter = () => { this.page = 0; this.renderLibrary(); };
+    for (const k of ['genre', 'group', 'tempo', 'staronly']) this.r[k].addEventListener('change', refilter);
+    this.libItem = null;
+    this.r.cstar.addEventListener('click', () => { if (this.libItem) toggleStar(this.libItem); });
+    this.r.src.addEventListener('change', () => this.setDataset(this.dataset, true));
+    this.r.dataset.addEventListener('change', () => this.setDataset(this.r.dataset.value));
+    let qTimer = null;
+    this.r.q.addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(refilter, 400); });
+    this.r.pgPrev.addEventListener('click', () => { if (this.page > 0) { this.page--; this.renderLibrary(); } });
+    this.r.pgNext.addEventListener('click', () => { this.page++; this.renderLibrary(); });
+    this.r.prev.addEventListener('click', () => isPreviewing(this) ? stopPreview() : startPreview(this));
+    this.lastTap = {k: null, t: 0};
+    if (this.r.len) {
+      this.r.len.addEventListener('change', () => { this.setLen(parseFloat(this.r.len.value)); this.commitWindow(); });
+      this.r.whole.addEventListener('click', () => { this.startS = 0; this.setLen(this.maxLen()); this.commitWindow(); });
+    }
+    this.dragging = null;
+    const cv = this.r.wave;
+    cv.addEventListener('pointerdown', e => {
+      if (!this.buf) return;
+      const x = this.xToSec(e), w = this.span(), edge = 10 / cv.getBoundingClientRect().width * this.buf.duration;
+      if (this.tag === 'A' && Math.abs(x - (this.startS + w)) <= edge) this.dragging = {mode: 'right'};
+      else if (this.tag === 'A' && Math.abs(x - this.startS) <= edge) this.dragging = {mode: 'left', end: this.startS + w};
+      else {   // grab inside keeps the offset; outside centres the box on the pointer
+        this.dragging = {mode: 'move', off: (x >= this.startS && x <= this.startS + w) ? x - this.startS : w / 2};
+        this.moveTo(x - this.dragging.off);
+      }
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!this.buf) return;
+      const x = this.xToSec(e), d = this.dragging;
+      if (d && e.pointerType === 'mouse' && !(e.buttons & 1)) { end(); return; }   // released somewhere we never heard
+      if (!d) {   // show where the edges can be grabbed
+        const w = this.span(), edge = 10 / cv.getBoundingClientRect().width * this.buf.duration;
+        cv.style.cursor = this.tag === 'A' && (Math.abs(x - this.startS) <= edge || Math.abs(x - this.startS - w) <= edge) ? 'ew-resize' : 'grab';
+        return;
+      }
+      if (d.mode === 'move') this.moveTo(x - d.off);
+      else if (d.mode === 'right') { this.setLen(x - this.startS); this.draw(); }
+      else { const s0 = Math.max(0, Math.min(x, d.end - CLIP_S)); this.startS = s0; this.setLen(d.end - s0); this.draw(); }
+    });
+    // A drag ends on release, and also the moment the pointer leaves the waveform (no pointer capture: a release
+    // outside the window was never delivered, so the drag stayed live and any later hover kept moving the box)
+    function end() { if (!self.dragging) return; self.dragging = null; self.commitWindow(); }
+    const self = this;
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) cv.addEventListener(ev, end);
+    window.addEventListener('blur', end);
+  }
+  status(msg, cls) { this.r.status.textContent = msg; this.r.status.className = 'status ' + (cls || ''); }
+  xToSec(e) { const b = this.r.wave.getBoundingClientRect(); return (e.clientX - b.left) / b.width * this.buf.duration; }
+  maxLen() { return Math.max(CLIP_S, Math.min(MAX_SEL, this.buf ? this.buf.duration : CLIP_S)); }
+  selLen() { return this.tag === 'A' ? this.lenS : (clipA.buf ? clipA.lenS : this.maxLen()); }   // seconds that are sent / loop
+  span() { return Math.min(this.selLen(), this.buf ? this.buf.duration : CLIP_S); }              // part of the file that is used
+  setLen(L) {
+    if (this.tag !== 'A') return;
+    L = Math.max(CLIP_S, Math.min(this.maxLen(), isFinite(L) ? L : CLIP_S));
+    if (this.buf && this.startS + Math.min(L, this.buf.duration) > this.buf.duration) this.startS = Math.max(0, this.buf.duration - L);
+    this.lenS = Math.round(L * SR) / SR;      // whole 22.05-kHz samples, so the worker's round(seconds*22050) is exact
+    if (this.r.len) { this.r.len.value = L.toFixed(2); this.r.len.max = this.maxLen().toFixed(2); }
+  }
+  moveTo(s) { this.startS = Math.max(0, Math.min(s, this.buf.duration - this.span())); this.draw(); }
+  setDatasetOptions() {         // after loadLibrary: offer the datasets this hub can serve
+    const avail = Object.entries(DATASETS).filter(([, d]) => d.available);
+    this.r.libbox.hidden = !avail.length;
+    if (!avail.length) return;
+    this.r.dataset.innerHTML = avail.map(([k, d]) => `<option value="${k}">${d.label}</option>`).join('');
+    this.setDataset(DATASETS[this.dataset] && DATASETS[this.dataset].available ? this.dataset : avail[0][0]);
+  }
+  updateStarCounts() {
+    const o = [...this.r.dataset.options].find(x => x.value === 'starred');
+    if (o) o.textContent = `★ Starred (${stars.length})`;
+    const n = stars.filter(x => x.origDs === this.dataset).length;
+    this.r.starcount.textContent = n ? `(${n})` : '';
+  }
+  srcOf() { const d = DATASETS[this.dataset]; return d.local ? 'featured' : (this.r.src.value || d.sources[0][0]); }
+  async setDataset(ds, keepSrc) {
+    const d = DATASETS[ds]; this.dataset = ds; this.r.dataset.value = ds; this.page = 0;
+    if (!keepSrc) {
+      this.r.src.innerHTML = (d.sources || []).map(([v, lab]) => `<option value="${v}">${lab || v}</option>`).join('');
+      this.r.srcbox.hidden = !(d.sources && d.sources.length > 1);
+      this.r.group.innerHTML = (d.groups || []).map(([v, lab]) => `<option value="${v}">${lab}</option>`).join('');
+      this.r.groupbox.hidden = !d.groups;
+      this.r.tempobox.hidden = !d.tempo; this.r.tempo.value = '';
+      this.r.qbox.hidden = !d.search; this.r.q.value = '';
+      this.r.staronlybox.hidden = !!d.stars; this.r.staronly.checked = false;
+    }
+    this.updateStarCounts();
+    this.r.genre.innerHTML = '<option value="">all</option>';
+    this.r.genrebox.hidden = !d.genres;
+    if (d.genres === 'local') {
+      for (const g of [...new Set((d.items || []).flatMap(l => l.genres || [l.genre]).filter(Boolean))].sort()) this.r.genre.add(new Option(g, g));
+    } else if (d.genres) {
+      for (const g of await remoteGenres(d.genres)) this.r.genre.add(new Option(`${g.genre} (${g.count})`, g.genre));
+    }
+    this.renderLibrary();
+  }
+  renderLibrary() {
+    const d = DATASETS[this.dataset];
+    if (!d || !d.available) return;
+    const g = this.r.genre.value, t = this.r.tempo.value, grp = this.r.group.value, q = this.r.q.value.trim();
+    const [lo, hi] = t ? t.split('-').map(Number) : [0, 0];
+    const starOnly = !d.stars && this.r.staronly.checked;
+    if (d.local || starOnly) {
+      // Starred: every starred item, in the order starred; "★ only": this dataset's starred items, filtered here
+      const pool = d.stars ? stars.slice() : starOnly ? stars.filter(x => x.origDs === this.dataset) : (d.items || []);
+      const rows = pool.filter(l => (!grp || l.group === grp) && (!g || l.genre === g || (l.genres || []).includes(g)) &&
+                                    (!t || (l.bpm >= lo && l.bpm < hi)) && matchesQ(l, q));
+      this.r.pager.hidden = true;
+      this.r.libcount.textContent = d.stars ? `${rows.length} starred` : starOnly ? `${rows.length} starred here` : `${rows.length} ${this.dataset === 'tracks' ? 'tracks' : 'loops'}`;
+      this.renderRows(rows);
+      return;
+    }
+    const src = this.srcOf(), qs = new URLSearchParams({source: src, limit: String(PAGE), offset: String(this.page * PAGE)});
+    if (q) qs.set('q', q);
+    if (grp) qs.set('group', grp);
+    if (g) qs.set('genre', g);
+    if (t) { qs.set('bpm_min', String(lo)); if (hi < 999) qs.set('bpm_max', String(hi)); }
+    const seq = ++this.searchSeq;
+    this.r.libcount.textContent = 'searching…';
+    fetch(`/library/search?${qs}`, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))).then(j => {
+      if (seq !== this.searchSeq) return;                 // a newer search is under way
+      const rows = (j.results || []).map(remoteItem), total = j.total != null ? j.total : rows.length, off = j.offset || 0;
+      this.r.libcount.textContent = `${total.toLocaleString()} found`;
+      this.r.pager.hidden = total <= PAGE;
+      this.r.pgRead.textContent = rows.length ? `${off + 1}–${off + rows.length} of ${total.toLocaleString()}` : '';
+      this.r.pgPrev.disabled = off <= 0; this.r.pgNext.disabled = off + rows.length >= total;
+      this.renderRows(rows);
+    }).catch(err => { if (seq === this.searchSeq) { this.r.libcount.textContent = `search failed (${err.message || err})`; this.renderRows([]); } });
+  }
+  renderRows(rows) {
+    this.r.liblist.innerHTML = '';
+    this.r.liblist.scrollTop = 0;
+    // Tracks that share an album fold under one row with a caret (closed by default; open while searching, or when
+    // it holds the chosen track). Toggling only shows or hides rows: nothing re-renders, moves or animates.
+    this.openAlbums = this.openAlbums || new Set();
+    const albums = new Map();
+    for (const l of rows) if (l.album) albums.set(l.album, [...(albums.get(l.album) || []), l]);
+    const q = this.r.q.value.trim();
+    for (const l of rows) {
+      if (l.album && albums.get(l.album)[0] === l) {
+        const al = l.album, members = albums.get(al), h = document.createElement('div');
+        const isOpen = () => !!q || this.openAlbums.has(al);
+        if (members.some(m => `${m.origDs || this.dataset}:${m.id}` === this.libId)) this.openAlbums.add(al);
+        h.className = 'librow albumrow'; h.tabIndex = 0; h.setAttribute('role', 'button');
+        h.innerHTML = `<span class="pl" aria-hidden="true"></span><span></span><span class="genre"></span><span class="mono"></span><span></span>`;
+        h.children[1].textContent = al;
+        h.children[2].textContent = [l.credit !== al ? l.credit : '', `${members.length} tracks`].filter(Boolean).join(' · ');
+        h.children[3].textContent = `${Math.round(members.reduce((a, m) => a + (m.seconds || 0), 0) / 60)} min`;
+        h.children[3].title = 'total length';
+        const show = () => {
+          const o = isOpen();
+          h.children[0].textContent = o ? '▾' : '▸'; h.setAttribute('aria-expanded', String(o));
+          this.r.liblist.querySelectorAll('.inalbum').forEach(r => { if (r.albumName === al) r.hidden = !o; });
+        };
+        const toggle = () => { if (this.openAlbums.has(al)) this.openAlbums.delete(al); else this.openAlbums.add(al); show(); };
+        h.addEventListener('click', toggle);
+        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        h.showState = show;
+        this.r.liblist.appendChild(h);
+      }
+      const d = document.createElement('div');
+      if (l.album) { d.classList.add('inalbum'); d.albumName = l.album; }
+      l._ds = l.origDs || this.dataset; const lk = `${l._ds}:${l.id}`;      // ids are per dataset (a star keeps its own)
+      d.classList.add('librow'); d.dataset.k = lk; d.tabIndex = 0;
+      d.setAttribute('role', 'option'); d.setAttribute('aria-selected', String(lk === this.libId));
+      d.innerHTML = `<span class="pl" aria-hidden="true"></span><span></span><span class="genre"></span><span class="mono"></span><button class="lstar" type="button"></button>`;
+      const sb = d.children[4]; sb.dataset.star = lk; setStarBtn(sb, isStarred(lk));
+      sb.addEventListener('click', e => { e.stopPropagation(); toggleStar(l); });
+      sb.addEventListener('keydown', e => e.stopPropagation());
+      const tags = Array.isArray(l.labels) ? l.labels.slice(0, 3).join(', ') : (l.labels || l.species || '');
+      d.children[1].textContent = l.title;
+      d.children[2].textContent = DATASETS[this.dataset].plain ? [l.credit, l.bpm ? `≈${Math.round(l.bpm)} BPM` : ''].filter(Boolean).join(' · ') : [this.dataset === 'starred' ? DS_SHORT[l._ds] : '', l.group, l.genre, tags, l.quality === 'expert' ? 'expert-tagged' : ''].filter(Boolean).join(' · ');
+      const mmss = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+      d.children[3].textContent = l.bpm && !DATASETS[this.dataset].plain ? `${Math.round(l.bpm)}` : (l.seconds ? (l.seconds >= 60 ? mmss(l.seconds) : `${Math.round(l.seconds)} s`) : '');
+      d.children[3].title = /:/.test(d.children[3].textContent) || / s$/.test(d.children[3].textContent) ? 'length' : 'BPM';
+      const on = !!(previewing && previewing.loop === lk);
+      d.classList.toggle('playing', on); d.setAttribute('aria-pressed', String(on));
+      // One click chooses the row; a second click within 350 ms (a double click, or two taps on a phone, where
+      // dblclick is unreliable) toggles its preview instead of choosing again. Both share one cached fetch.
+      d.addEventListener('click', e => {
+        const now = performance.now(), dbl = e.detail >= 2 || (this.lastTap.k === lk && now - this.lastTap.t < 350);
+        if (dbl) { this.lastTap = {k: null, t: 0}; toggleRowPreview(l); return; }
+        this.lastTap = {k: lk, t: now};
+        if (this.libId !== lk) this.fromLibrary(l);
+      });
+      d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRowPreview(l); } });
+      this.r.liblist.appendChild(d);
+    }
+    this.r.liblist.querySelectorAll('.albumrow').forEach(h => h.showState());
+    if (!rows.length) {
+      const e = document.createElement('div'); e.className = 'librow'; e.style.cursor = 'default';
+      e.innerHTML = `<span></span><span>${this.dataset === 'starred' && !stars.length ? 'no stars yet: press ☆ on any clip' : 'nothing matches'}</span>`;
+      this.r.liblist.appendChild(e);
+    }
+  }
+  async fromLibrary(l) {
+    const lk = `${l._ds}:${l.id}`;
+    if (this.loadingKey === lk) return;            // already on its way (one fetch per row)
+    this.loadingKey = lk;
+    try {
+      this.status(`loading ${l.title}…`);
+      const {buf, pcm} = await decodeLoop(l);
+      this.libId = `${l._ds}:${l.id}`;
+      this.libItem = l; this.histStart = null; this.r.cstar.hidden = false; this.r.cstar.dataset.star = this.libId; setStarBtn(this.r.cstar, isStarred(this.libId));
+      const c = this.r.credit; c.hidden = false; c.innerHTML = '';
+      const a = document.createElement('a'); a.href = l.url || '#'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.title; c.appendChild(a);
+      c.append(`${l.credit ? ' by ' + l.credit : ''} · ${SRC_NAME[l.source] || l.source || 'library'} · `);
+      if (l.license) {
+        const lic = document.createElement(l.license_url ? 'a' : 'span'); lic.textContent = l.license;
+        if (l.license_url) { lic.href = l.license_url; lic.target = '_blank'; lic.rel = 'noopener'; }
+        c.appendChild(lic);
+      }
+      c.append(`${l.bpm ? ' · ' + Math.round(l.bpm) + ' BPM' : ''}${l.loop_s ? ` · loops every ${(+l.loop_s).toFixed(2)} s` : ''}`);
+      await this.setSource(buf, l.title, 'lib:' + this.libId, pcm);
+      this.r.liblist.querySelectorAll('.librow').forEach(row => row.setAttribute('aria-selected', String(row.dataset.k === this.libId)));
+    } catch (err) { this.status(`could not load the loop: ${err.message || err}`, 'err'); }
+    finally { this.loadingKey = null; }
+  }
+  async fromFile(f) {
+    if (!f) return;
+    try {
+      const buf = await ctx().decodeAudioData(await f.arrayBuffer());
+      this.libId = null; this.libItem = null; this.histStart = null; this.r.cstar.hidden = true; this.r.credit.hidden = true;
+      await this.setSource(buf, f.name, `file:${f.name}:${f.size}:${f.lastModified}`);
+    } catch (err) { this.status(`could not read that file: ${err.message || err}`, 'err'); }
+  }
+  async startRec() {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
+    catch (err) { this.status(`microphone not available: ${err.message || err}`, 'err'); return; }
+    const c = ctx(); await c.resume();
+    const src = c.createMediaStreamSource(stream), node = c.createScriptProcessor(4096, 1, 1);
+    const chunks = []; let n = 0; const t0 = performance.now();
+    node.onaudioprocess = ev => {
+      if (n >= MAX_REC_S * c.sampleRate) { this.stopRec(); return; }
+      const d = ev.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); n += d.length;
+    };
+    src.connect(node); node.connect(c.destination);
+    this.recState = {stream, src, node, chunks, get n() { return n; }, timer: setInterval(() => this.status(`recording… ${((performance.now() - t0) / 1000).toFixed(0)} s (max ${MAX_REC_S})`), 1000)};
+    this.r.rec.disabled = true; this.r.stop.disabled = false; this.status('recording… 0 s');
+  }
+  stopRec() {
+    const s = this.recState; if (!s) return; this.recState = null;
+    clearInterval(s.timer); s.node.disconnect(); s.src.disconnect(); s.stream.getTracks().forEach(t => t.stop());
+    const c = ctx(), out = c.createBuffer(2, Math.max(1, s.n), c.sampleRate);
+    let o = 0; for (const ch of s.chunks) { out.getChannelData(0).set(ch, o); out.getChannelData(1).set(ch, o); o += ch.length; }
+    this.r.rec.disabled = false; this.r.stop.disabled = true;
+    this.libId = null; this.libItem = null; this.histStart = null; this.r.cstar.hidden = true; this.r.credit.hidden = true;
+    this.setSource(out, 'recording', 'rec:' + Date.now());
+  }
+  async setSource(buf, name, id, pcm = null) {
+    if (isPreviewing(this)) stopPreview();
+    this.buf = buf; this.name = name; this.id = id; this.pcm = pcm;   // pcm: library clips, 22.05 kHz integers
+    this.startS = 0;
+    this.setLen(Math.min(DEFAULT_SEL, this.maxLen()));   // default: 20 s (4 model windows; 30 s is 6), drag for more
+    this.r.title.textContent = name;
+    if (this.r.len) { this.r.len.disabled = false; this.r.whole.disabled = false; }
+    this.draw();
+    await this.commitWindow();
+  }
+  async commitWindow() {
+    if (!this.buf) return;
+    const gen = ++this.gen, L = this.selLen(), n = Math.round(L * SR);
+    let win, play22, sendBytes;
+    if (this.pcm) {             // library clip: integer sample indices, deterministic bytes (see "deterministic audio")
+      const len = this.pcm.ch[0].length, start = Math.min(Math.round(this.startS * SR), Math.max(0, len - 1));
+      this.startS = start / SR;
+      const seg = this.tag === 'B' ? Math.max(1, Math.min(n, len - start)) : n;            // A pads to n; B sends what it has
+      const sendCh = pcmCut(this.pcm.ch, start, seg);
+      const playCh = seg === n ? sendCh : pcmCut(this.pcm.ch, start, n, seg);              // B tiled to the loop
+      sendBytes = wavBytes(sendCh); win = pcmBuffer(sendCh); play22 = wavBytes(playCh);
+    } else {                    // upload or recording: the browser's own path
+      const segS = this.tag === 'B' ? Math.min(L, this.buf.duration - this.startS) : L;
+      win = await cutSel(this.buf, this.startS, segS);
+      const p22 = win.length !== n ? await cutSel(this.buf, this.startS, segS, n) : win;
+      sendBytes = encodeWav(win); play22 = encodeWav(p22);
+    }
+    const play = await decodeBytes(play22);       // playback only: at the context's rate, like every render (see ingest)
+    if (gen !== this.gen) return;
+    this.win = win; this.play = play; this.winB64 = b64(sendBytes); this.cutLen = L;
+    const K = nWindows(L);
+    this.r.cost.textContent = this.tag === 'A' ? `${K} model window${K > 1 ? 's' : ''}${K > 1 ? `: about ${K}× longer to analyze` : ''}` : '';
+    const short = this.buf.duration < (this.tag === 'A' ? CLIP_S : L);
+    this.status(short
+      ? (this.tag === 'A' ? `${this.buf.duration.toFixed(1)} s: shorter than the model's ${CLIP_S.toFixed(2)}-s window, padded with silence`
+                          : `${this.buf.duration.toFixed(1)} s: shorter than A's ${L.toFixed(1)}-s loop, so B repeats to fill it`)
+      : `${this.buf.duration.toFixed(1)} s, ${this.buf.numberOfChannels > 1 ? 'stereo' : 'mono'}. Drag the box to ${this.tag === 'A' ? 'move it, its edges to change the length' : 'choose where B starts'}.`, 'ok');
+    this.r.prev.disabled = false;
+    this.draw();
+    // keep auditioning the new selection; a row preview of this same track (which plays it from 0:00) becomes the
+    // selection's preview too, so moving the box is always heard where the box is
+    if (isPreviewing(this) || (previewing && this.libId && previewing.loop === this.libId)) startPreview(this);
+    onClipsChanged(this);
+  }
+  sig() { return this.id ? `${this.id}@${this.startS.toFixed(3)}+${this.selLen().toFixed(3)}` : ''; }
+  draw() {
+    const c = this.r.wave, g = c.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    g.clearRect(0, 0, c.width, c.height);
+    if (!this.buf) { this.r.winread.textContent = ''; return; }
+    const buf = this.buf, d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : d0;
+    const step = Math.ceil(d0.length / c.width), mid = c.height / 2;
+    const x0 = this.startS / buf.duration * c.width, x1 = (this.startS + this.span()) / buf.duration * c.width;
+    g.fillStyle = cs.getPropertyValue('--soft').trim(); g.fillRect(x0, 0, x1 - x0, c.height);
+    g.fillStyle = cs.getPropertyValue(this.tag === 'B' ? '--cb' : '--ca').trim();
+    for (let x = 0; x < c.width; x++) {
+      let lo = 1, hi = -1;
+      for (let i = x * step, e = Math.min((x + 1) * step, d0.length); i < e; i++) { const v = (d0[i] + d1[i]) / 2; if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (hi < lo) continue;
+      g.globalAlpha = (x >= x0 && x <= x1) ? 1 : 0.35;
+      g.fillRect(x, mid - hi * mid, 1, Math.max(1, (hi - lo) * mid));
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = cs.getPropertyValue('--ink').trim(); g.lineWidth = 3;
+    g.strokeRect(x0 + 1.5, 1.5, Math.max(3, x1 - x0 - 3), c.height - 3);
+    if (this.tag === 'A') {     // edge handles
+      g.fillStyle = cs.getPropertyValue('--ink').trim();
+      for (const x of [x0, x1]) g.fillRect(Math.min(c.width - 8, Math.max(0, x - 4)), c.height / 2 - 18, 8, 36);
+    }
+    this.r.winread.textContent = `${this.startS.toFixed(2)}–${(this.startS + this.span()).toFixed(2)} s` +
+      (this.tag === 'A' ? ` · loop ${this.selLen().toFixed(2)} s` : '');
+  }
+}
+
+// ---------- previews: a clip's selection, or a library item straight from its list ----------
+// One at a time: starting one stops the other, and the main transport stops them all (and vice versa).
+// A row preview is shown by a static highlight on every row with that key (no animation: see the motion limit).
+let previewing = null, previewNode = null;            // previewing = {clip} or {loop: key}
+let previewT0 = 0, previewBuf = null;
+const loopCache = new Map();                          // `${dataset}:${id}` -> Promise<AudioBuffer> (one fetch per item)
+function markPreview() {
+  const k = previewing && previewing.loop;
+  document.querySelectorAll('.librow[data-k]').forEach(r => {
+    const on = r.dataset.k === k; r.classList.toggle('playing', on); r.setAttribute('aria-pressed', String(on));
+  });
+  for (const c of clips) { const on = isPreviewing(c); c.r.prev.textContent = on ? '■ Stop' : '▶ Preview'; c.r.prev.setAttribute('aria-pressed', String(on)); }
+}
+async function previewBuffer(buf, owner) {
+  const c = ctx(); await c.resume();
+  if (playing) stopPlay();
+  stopPreview();
+  previewing = owner;
+  previewNode = c.createBufferSource(); previewNode.buffer = buf; previewNode.loop = true;
+  previewNode.connect(master); previewNode.start(); previewT0 = c.currentTime; previewBuf = buf;
+  vizLoop();
+  markPreview();
+}
+function stopPreview() {
+  if (previewNode) { try { previewNode.stop(); } catch (e) {} previewNode = null; previewBuf = null; }
+  if (typeof drawViz === 'function') setTimeout(drawViz, 0);
+  previewing = null;
+  if (typeof clipB !== 'undefined') markPreview();
+}
+const isPreviewing = clip => !!(previewing && previewing.clip === clip);
+async function startPreview(clip) { if (clip.play) await previewBuffer(clip.play, {clip}); }
+function decodeLoop(l, ds = l._ds || 'loops') {
+  const key = `${ds}:${l.id}`;
+  if (!loopCache.has(key)) {           // the promise is cached, so a choose and a preview of the same row share one fetch
+    const p = (async () => {
+      const url = String(l.fetch || DATASETS[ds].audioUrl(l)), r = await fetch(url);
+      if (!r.ok) throw new Error(`${r.status} for ${l.title || l.id}`);
+      const ab = await r.arrayBuffer();
+      const pcm = /\.mp3$/i.test(url.split('?')[0]) ? await mp3Pcm(ab) : to22k(parseWav(ab));   // WAV: deterministic (see "deterministic audio")
+      return {pcm, buf: pcmBuffer(pcm.ch)};
+    })();
+    p.catch(() => loopCache.delete(key));
+    loopCache.set(key, p);
+  }
+  return loopCache.get(key);
+}
+let previewWanted = null;              // the row asked for last: a slow fetch must not start after a newer request
+async function toggleRowPreview(l) {
+  const k = `${l._ds}:${l.id}`;
+  if (previewing && previewing.loop === k) { previewWanted = null; stopPreview(); return; }
+  // the track already sits in a clip: audition that clip's selection, not the track from its start
+  const owner = clips.find(c => c.libId === k && c.play);
+  if (owner) { previewWanted = null; if (isPreviewing(owner)) stopPreview(); else await startPreview(owner); return; }
+  previewWanted = k;
+  document.querySelectorAll('.librow[data-k]').forEach(r => { if (r.dataset.k === k) r.classList.add('loading'); });
+  try {
+    const {buf} = await decodeLoop(l);
+    if (previewWanted === k) await previewBuffer(buf, {loop: k});
+  } catch (err) {
+    document.querySelectorAll('.librow[data-k]').forEach(r => { if (r.dataset.k === k) r.title = `could not load: ${err.message || err}`; });
+  } finally {
+    document.querySelectorAll('.librow.loading').forEach(r => { if (r.dataset.k === k) r.classList.remove('loading'); });
+  }
+}
+const clipA = new Clip($('clipA'), 'A'), clipB = new Clip($('clipB'), 'B');
+const clips = [clipA, clipB];
+
+// ---------- motion limit (accessibility requirement) ----------
+// Fast-moving visuals make some people ill. EVERY moving visual on this page (the sweep slider and
+// its readout, band highlights, playheads, rhythm lanes, rate view) is redrawn at most 4 times a second, once a
+// second with prefers-reduced-motion, or not at all ("off"), via scheduleVisual() and the stepped playhead timer.
+// Do NOT "fix" this to requestAnimationFrame rate. Audio crossfades run on their own timer and stay smooth; only
+// the drawing is stepped. No CSS transitions, smooth scrolling or flashing either.
+const MOTION = {'4': 250, '1': 1000, 'off': 0};
+let motion = (() => {
+  try { const v = localStorage.getItem('lft.motion'); if (v && v in MOTION) return v; } catch (e) {}
+  return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? '1' : '4';
+})();
+// ONE painter: whatever moves (sweep position, readouts, band highlights, playheads) is drawn in the same tick,
+// and ticks are at least MOTION[motion] ms apart. While audio plays, the playhead timer (vizLoop) is that tick;
+// otherwise a one-shot timer is. Either way visLast keeps the spacing.
+let visTimer = null, visDirty = false, visLast = 0;
+function scheduleVisual() {          // "off": moving things are never redrawn by motion, only by discrete actions
+  visDirty = true;
+  const iv = MOTION[motion];
+  if (!iv || visTimer || vizTimer) return;
+  visTimer = setTimeout(paintTick, Math.max(0, visLast + iv - performance.now()) + 1);
+}
+function paintTick() {
+  visTimer = null;
+  if (!vizTimer && MOTION[motion] && performance.now() - visLast < MOTION[motion]) {   // woke early: wait the rest
+    visTimer = setTimeout(paintTick, visLast + MOTION[motion] - performance.now() + 1); return false;
+  }
+  const iv = MOTION[motion];
+  if (!iv || performance.now() - visLast < iv) return false;  // strict: never sooner than the interval
+  if (visDirty) { visDirty = false; redrawMoving(); }        // redrawMoving paints the views too (applyMixUI)
+  else { visLast = performance.now(); const pos = vizNow(); drawSpec(pos); drawLanes(pos); }
+  return true;
+}
+function redrawMoving() { visLast = performance.now(); $('eqSlider').value = eqPos; $('blSlider').value = blPos; placeKnobs(); refreshEq(); refreshBlend(); applyMixUI(); }
+// The visible slider knobs move only here, and never sooner than 250 ms after their last move: the painter already
+// steps them, and this guard also holds for one-off updates (Stop, a click) that land just after a painted step.
+let knobLast = -1e9, knobTimer = null;
+function placeKnobs() {
+  const wait = knobLast + 250 - performance.now();
+  if (wait > 0) { if (!knobTimer) knobTimer = setTimeout(() => { knobTimer = null; placeKnobs(); }, wait + 1); return; }
+  knobLast = performance.now();
+  for (const [sl, kn, v] of [['eqSlider', 'eqKnob', eqPos], ['blSlider', 'blKnob', blPos]]) {
+    const el = $(sl), w = el.clientWidth, f = (v - +el.min) / (+el.max - +el.min);
+    $(kn).style.left = `${Math.max(0, Math.min(1, f)) * Math.max(0, w - 18)}px`;
+  }
+}
+window.addEventListener('resize', placeKnobs);
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeKnobs()); ro.observe($('eqSlider')); ro.observe($('blSlider')); }
+
+// ---------- state ----------
+let model = 'mono', tab = 'eq', busy = false;   // mono: the paper's checkpoint, and the faster render
+const cache = new Map();        // `${ctxSig}#${renderKey}` -> AudioBuffer (+ wav for download)
+const meta = new Map();         // ctxSig -> {clip_a, clip_b, refs:{a,b}} from the last response
+function keyOf(r) { return _keyOf(r); }
+const _keyOf = r => `a:${(r.a || []).slice().sort((x, y) => x - y).join(',')}|b:${(r.b || []).slice().sort((x, y) => x - y).join(',')}`;
+const eqSig = () => clipA.sig() ? `${model}|${clipA.sig()}|s${seedVal()}` : '';
+const blSig = () => (clipA.sig() && clipB.sig()) ? `${model}|${clipA.sig()}|${clipB.sig()}|s${seedVal()}` : '';
+const seedVal = () => Math.max(0, Math.min(999999, parseInt($('seed').value, 10) || 0));
+$('seed').addEventListener('change', () => { $('seed').value = seedVal(); refreshAll(); });
+
+function eqSet() {        // demo/bench.py eq_set(): low-pass, high-pass, solo, notch
+  const r = [];
+  for (let k = 1; k <= 8; k++) r.push({a: ALL.slice(0, k)});
+  for (let k = 1; k < 8; k++) r.push({a: ALL.slice(k)});
+  for (const k of ALL) r.push({a: [k]});
+  for (const k of ALL) r.push({a: ALL.filter(b => b !== k)});
+  const seen = new Set();          // 4 of the 31 repeat across the sweeps (solo 1 = low-pass 1, ...): send 27
+  return r.filter(x => { const k = keyOf(x); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function blendSet() {     // demo/bench.py blend_set() plus each clip whole
+  const r = [];
+  for (let k = 1; k < 8; k++) r.push({a: ALL.slice(0, k), b: ALL.slice(k)});
+  for (let k = 1; k < 8; k++) r.push({a: ALL.slice(k), b: ALL.slice(0, k)});
+  r.push({a: ALL.slice()}); r.push({b: ALL.slice()});
+  return r;
+}
+// sweep position k (1..8) -> render, per mode
+const EQ_MODES = {
+  lowpass: k => ({a: ALL.slice(0, k)}),
+  highpass: k => ({a: ALL.slice(k - 1)}),
+  solo: k => ({a: [k]}),
+  notch: k => ({a: ALL.filter(b => b !== k)}),
+};
+// crossover position k (0..8): k bands from the "slow" clip
+function crossRender(k, swapped) {
+  const slow = ALL.slice(0, k), fast = ALL.slice(k);
+  const r = swapped ? {a: fast, b: slow} : {a: slow, b: fast};
+  if (!r.a.length) delete r.a; if (r.b && !r.b.length) delete r.b;
+  return r;
+}
+
+// ---------- request ----------
+async function request(body, statusEl, label) {
+  if (!$('token').value.trim()) { setStatus(statusEl, 'Paste your token (or open your sign-in link) first.', 'err'); return null; }
+  busy = true; setButtons();
+  const t0 = performance.now();
+  const tick = setInterval(() => setStatus(statusEl, `${label}… ${((performance.now() - t0) / 1000).toFixed(0)} s (waiting: ${$('hqueue').textContent})`), 1000);
+  setStatus(statusEl, `${label}… sending`);
+  try {
+    // A dropped upload ("Failed to fetch") never reaches the queue, and an identical retry is free (the hub caches
+    // and shares identical bodies), so retry twice before giving up. Seen 2026-10-16 from a home connection: nginx
+    // logged "SSL_read() failed ... bad record mac", i.e. the TLS stream arrived damaged and the stream was dropped.
+    const payload = JSON.stringify(body);
+    let r;
+    for (let attempt = 1; ; attempt++) {
+      try { r = await fetch('/latentft', {method: 'POST', headers: {...authHeaders(), 'X-LatentFT-Meta': sessionMeta()}, body: payload}); break; }
+      catch (e) {
+        if (attempt >= 3) throw e;
+        setStatus(statusEl, `${label}… connection dropped, retrying (${attempt + 1} of 3)`);
+        await new Promise(res => setTimeout(res, 1000 * attempt));
+      }
+    }
+    let j = null; const txt = await r.text();
+    try { j = JSON.parse(txt); } catch (e) {}
+    if (r.status === 401) { setStatus(statusEl, 'The hub did not accept your token. Paste it again, or open your sign-in link.', 'err'); return null; }
+    if (r.status === 503) { setStatus(statusEl, (j && (j.detail || j.error)) || 'No LatentFT GPU is online right now. Try again in a minute.', 'err'); return null; }
+    if (!r.ok || !j || j.error) { setStatus(statusEl, `failed (${r.status}): ${(j && (j.error || j.detail)) || txt.slice(0, 200)}`, 'err'); return null; }
+    const worker = r.headers.get('X-FlowEdit-Worker') || '', q = parseFloat(r.headers.get('X-FlowEdit-Queued-S') || '0');
+    const cached = (r.headers.get('X-FlowEdit-Cache') || '').toLowerCase();
+    if (cached === 'hit' || cached === 'shared') {
+      setStatus(statusEl, `${label}: done in ${((performance.now() - t0) / 1000).toFixed(0)} s, ` +
+        (cached === 'hit' ? 'from cache, 0 s GPU (someone already rendered exactly this).' : 'shared: joined an identical render already running.'), 'ok');
+      return j;
+    }
+    setStatus(statusEl, `${label}: done in ${((performance.now() - t0) / 1000).toFixed(0)} s` +
+      `${q >= 1 ? ` (${q.toFixed(0)} s queued)` : ''}, GPU ${j.render_s} s${worker ? ' on ' + worker : ''}.`, 'ok');
+    return j;
+  } catch (err) {
+    setStatus(statusEl, `could not reach the hub: ${err.message || err}`, 'err'); return null;
+  } finally { clearInterval(tick); busy = false; setButtons(); }
+}
+function sessionMeta() {         // titles for "My sessions"; a header, so it never changes the cache key
+  const t = c => (c.name || '') + (c.libItem && c.libItem.credit ? ` — ${c.libItem.credit}` : '');
+  const m = {tab, a: t(clipA), a_start: clipA.histStart != null ? clipA.histStart : clipA.startS};
+  if (tab === 'blend') { m.b = t(clipB); m.b_start = clipB.histStart != null ? clipB.histStart : clipB.startS; }
+  return encodeURIComponent(JSON.stringify(m));
+}
+function winTag() { const K = nWindows(clipA.lenS); return K > 1 ? ` × ${K} windows, ${clipA.lenS.toFixed(1)} s` : ''; }
+function setStatus(el, msg, cls) { el.textContent = msg; el.className = 'status ' + (cls || ''); }
+// Renders and refs come back as FLAC (or WAV) at 22.05 kHz. decodeAudioData resamples them to the context's
+// rate; the originals are put through the same decode (Clip.commitWindow), so every buffer the transport loops has
+// the same length and the loops stay locked.
+const decodeBytes = ab => ctx().decodeAudioData(ab.slice(0));       // decodeAudioData detaches its input; keep ours
+async function ingest(sig, renders, resp) {
+  const want = clipA.play ? clipA.play.length : 0;
+  const bufs = await Promise.all(resp.renders.map(rr => decodeBytes(unb64(rr.wav_b64))));
+  resp.renders.forEach((rr, i) => {
+    if (want && bufs[i].length !== want) console.warn(`render ${i}: ${bufs[i].length} samples, the loop is ${want}`);
+    cache.set(`${sig}#${keyOf(renders[i])}`, {buf: bufs[i], wav: unb64(rr.wav_b64), rate: rr.rate_db || null, r: renders[i]});
+  });
+  const m = meta.get(sig) || {refs: {}};
+  if (resp.rate_hz) m.rateHz = resp.rate_hz;
+  if (resp.bands) m.bands = resp.bands;
+  for (const t of ['a', 'b']) {
+    const c = resp['clip_' + t]; if (!c) continue;
+    m['clip_' + t] = {bpm: c.bpm, beat_band: c.beat_band, sixteenth_band: c.sixteenth_band, band_energy_db: c.band_energy_db};
+    if (c.ref_wav_b64) { const bytes = unb64(c.ref_wav_b64); m.refs[t] = {buf: await decodeBytes(bytes), wav: bytes, rate: c.rate_db || null}; }
+    else if (c.rate_db && m.refs[t]) m.refs[t].rate = c.rate_db;
+  }
+  meta.set(sig, m);
+}
+function body(renders, withB, includeRef) {
+  // Fixed key order and plain JSON numbers, so the same choices give byte-identical requests in every browser
+  // (the hub's result cache keys on the exact bytes). seconds is n/22050 for an integer n: reproducible as is.
+  const b = {};
+  b.model = model; b.audio_b64 = clipA.winB64; b.start_s = 0; b.seconds = clipA.lenS;
+  b.renders = renders.map(r => { const o = {}; if (r.a && r.a.length) o.a = r.a.slice().sort((x, y) => x - y); if (r.b && r.b.length) o.b = r.b.slice().sort((x, y) => x - y); return o; });
+  b.seed = seedVal(); b.steps = 35; b.batch = 16; b.include_ref = !!includeRef; b.format = 'flac';
+  if (withB) { b.audio_b64_b = clipB.winB64; b.start_s_b = 0; }
+  // the library's tagged tempo beats the worker's beat tracker on loops (Amen at 160 BPM tracks as 108);
+  // uploads and recordings have none, so the worker estimates those
+  const bpmOf = c => c.libItem && +c.libItem.bpm > 0 ? +c.libItem.bpm : null;
+  if (bpmOf(clipA)) b.bpm_a = bpmOf(clipA);
+  if (withB && bpmOf(clipB)) b.bpm_b = bpmOf(clipB);
+  return b;
+}
+
+// ---------- EQ ----------
+let eqKeep = new Set(ALL);     // the toggles
+let eqPos = 7;                 // slider value 0..7 (position index), continuous
+let eqDriving = 'slider';      // 'slider' (crossfade along the sweep) or 'toggles' (one exact combination)
+function bandMusic(bpm) {      // which musical units fall in each band, from the clip's tempo
+  const out = ALL.map(() => []);
+  if (!bpm) { ALL.forEach((k, i) => out[i].push(NAMES[i])); return {labels: out, known: false}; }
+  const units = [['bar', bpm / 240], ['½', bpm / 120], ['beat', bpm / 60], ['8th', bpm / 30], ['16th', bpm / 15], ['32nd', bpm / 7.5]];
+  for (const [n, hz] of units) {
+    const b = Math.round(hz / BIN_HZ);
+    const k = EDGES.findIndex((e, i) => i > 0 && b < e);
+    if (k > 0) out[k - 1].push(n);
+  }
+  out[7].length || out[7].push('attacks');
+  out[0].length || out[0].push('slower');
+  return {labels: out, known: true};
+}
+function buildBands(el, onClick) {
+  el.innerHTML = '';
+  for (const b of BANDS) {
+    const d = document.createElement('button');
+    d.className = 'band'; d.type = 'button'; d.dataset.band = b.band;
+    d.innerHTML = `<div class="bar"><i style="height:0"></i></div><div><div class="num">${b.band}</div><div class="hz">${fmtHz(b.lo)}–${fmtHz(b.hi)} Hz</div><div class="mus"></div><div class="who" hidden></div></div>`;
+    d.addEventListener('click', () => onClick(b.band));
+    el.appendChild(d);
+  }
+}
+function paintBandInfo(el, m, hintEl, hintRest, fromB) {
+  const ca = m && m.clip_a, cb = m && m.clip_b, bpm = ca && ca.bpm;
+  const {labels, known} = bandMusic(bpm);
+  el.querySelectorAll('.band').forEach((d, i) => {
+    const mus = d.querySelector('.mus'), u = labels[i];
+    mus.innerHTML = '';
+    for (const n of u) {
+      const s = document.createElement(known && (n === 'beat' || n === '16th') ? 'b' : 'span');
+      s.textContent = n; mus.appendChild(s); mus.append(' ');
+    }
+    const src = fromB && fromB.has(i + 1) ? cb : ca;      // in Blend, the bar shows the clip the band comes from
+    const e = src && src.band_energy_db ? src.band_energy_db[i] : null;
+    d.querySelector('.bar i').style.height = e == null ? '0' : `${Math.max(4, Math.min(100, (e + 30) / 30 * 100))}%`;
+    d.title = `band ${i + 1}: ${fmtHz(BANDS[i].lo)}–${fmtHz(BANDS[i].hi)} Hz` + (e == null ? '' : `, ${e} dB of the clip's latent energy (excluding the mean)`);
+  });
+  hintEl.textContent = (bpm ? `Tempo of A ≈ ${Math.round(bpm)} BPM (estimated from this window), so its beat sits in band ${ca.beat_band} and its 16ths in band ${ca.sixteenth_band}. ` :
+    m ? 'Tempo not detected for this window; labels assume 120 BPM. ' : 'Labels assume 120 BPM until Analyze measures the clip. ') +
+    (fromB && cb ? (cb.bpm ? `B ≈ ${Math.round(cb.bpm)} BPM (beat in band ${cb.beat_band}, 16ths in band ${cb.sixteenth_band}). ` : 'Tempo of B not detected. ') : '') + hintRest;
+}
+buildBands($('eqBands'), k => {
+  if (eqKeep.has(k)) { if (eqKeep.size === 1) return; eqKeep.delete(k); } else eqKeep.add(k);
+  eqDriving = 'toggles'; stopAuto('eq'); refreshEq(); applyMix();
+});
+function eqSlotRender(i) { return EQ_MODES[$('eqMode').value](i + 1); }
+function eqTicks() {
+  const mode = $('eqMode').value, labels = {lowpass: k => `1–${k}`, highpass: k => `${k}–8`, solo: k => `${k}`, notch: k => `−${k}`};
+  $('eqTicks').innerHTML = ALL.map(k => `<span>${labels[mode](k)}</span>`).join('');
+}
+$('eqMode').addEventListener('change', () => { eqTicks(); eqDriving = 'slider'; syncEqToggles(); refreshEq(); applyMix(); });
+$('eqSlider').addEventListener('input', () => { eqPos = parseFloat($('eqSlider').value); eqDriving = 'slider'; syncEqToggles(); applyAudio(); scheduleVisual(); });
+$('eqSlider').addEventListener('change', () => { if (MOTION[motion]) scheduleVisual(); else redrawMoving(); });
+function syncEqToggles() { eqKeep = new Set(eqSlotRender(Math.round(eqPos)).a); }
+function refreshEq() {
+  const sig = eqSig(), m = meta.get(sig);
+  $('eqBands').querySelectorAll('.band').forEach(d => d.classList.toggle('on', eqKeep.has(+d.dataset.band)));
+  paintBandInfo($('eqBands'), m, $('eqBpm'), 'Click bands to keep or remove them.');
+  const have = sig && cache.has(`${sig}#${keyOf(eqSlotRender(0))}`);
+  $('eqSweep').hidden = !have;
+  const cur = {a: [...eqKeep]};
+  $('eqRenderOne').hidden = !sig || !m || cache.has(`${sig}#${keyOf(cur)}`) || eqDriving !== 'toggles';
+  if (have) {
+    const i = Math.floor(eqPos), f = eqPos - i;
+    $('eqReadout').textContent = eqDriving === 'toggles' ? `custom: bands ${[...eqKeep].sort().join(' ')}` :
+      (f < 0.01 ? `${describe(eqSlotRender(i))}` : `${describe(eqSlotRender(i))} → ${describe(eqSlotRender(Math.min(7, i + 1)))} (${Math.round(f * 100)}%)`);
+  }
+}
+const describe = r => (r.a && r.a.length ? `A ${r.a.join('')}` : '') + (r.a && r.a.length && r.b && r.b.length ? ' + ' : '') + (r.b && r.b.length ? `B ${r.b.join('')}` : '');
+$('eqAnalyze').addEventListener('click', async () => {
+  const sig = eqSig(); if (!sig) return;
+  const renders = eqSet();
+  const resp = await request(body(renders, false, true), $('eqStatus'), `Analyzing (${renders.length} renders${winTag()}, ${model})`);
+  if (!resp) return;
+  await ingest(sig, renders, resp);
+  eqDriving = 'slider'; syncEqToggles(); refreshEq(); setSources(); applyMix();
+  if (!playing) choose('render');
+});
+$('eqRenderOne').addEventListener('click', async () => {
+  const sig = eqSig(); if (!sig) return;
+  const renders = [{a: [...eqKeep].sort((x, y) => x - y)}];
+  const resp = await request(body(renders, false, false), $('eqOneStatus'), 'Rendering');
+  if (!resp) return;
+  await ingest(sig, renders, resp); refreshEq(); applyMix();
+});
+
+// ---------- Blend ----------
+let blFromB = new Set([5, 6, 7, 8]);   // bands taken from B
+let blPos = 4, blSwapped = false, blDriving = 'slider';
+buildBands($('blBands'), k => {
+  if (blFromB.has(k)) blFromB.delete(k); else blFromB.add(k);
+  blDriving = 'toggles'; stopAuto('bl'); refreshBlend(); applyMix();
+});
+function blCur() { const a = ALL.filter(k => !blFromB.has(k)), b = ALL.filter(k => blFromB.has(k)); const r = {}; if (a.length) r.a = a; if (b.length) r.b = b; return r; }
+function blTicks() { $('blTicks').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<span>${k}</span>`).join(''); }
+function syncBlendToggles() { const r = crossRender(Math.round(blPos), blSwapped); blFromB = new Set(r.b || []); }
+$('blSlider').addEventListener('input', () => { blPos = parseFloat($('blSlider').value); blDriving = 'slider'; syncBlendToggles(); applyAudio(); scheduleVisual(); });
+$('blSlider').addEventListener('change', () => { if (MOTION[motion]) scheduleVisual(); else redrawMoving(); });
+$('blSwap').addEventListener('click', () => {
+  blSwapped = !blSwapped; $('blSwap').setAttribute('aria-pressed', String(blSwapped));
+  $('blSwapLab').textContent = blSwapped ? 'B slow + A fast' : 'A slow + B fast';
+  blDriving = 'slider'; syncBlendToggles(); refreshBlend(); applyMix();
+});
+function refreshBlend() {
+  const sig = blSig(), m = meta.get(sig);
+  $('blBands').querySelectorAll('.band').forEach(d => {
+    const k = +d.dataset.band, fromB = blFromB.has(k);
+    d.classList.toggle('asA', !fromB); d.classList.toggle('asB', fromB);
+    const w = d.querySelector('.who'); w.hidden = false; w.textContent = fromB ? 'B' : 'A';
+  });
+  paintBandInfo($('blBands'), m, $('blBpm'), 'Click a band to take it from the other clip. Bars show the latent energy of the clip each band comes from.', blFromB);
+  const have = sig && cache.has(`${sig}#${keyOf(crossRender(0, false))}`);
+  $('blSweep').hidden = !have;
+  $('blRenderOne').hidden = !sig || !m || cache.has(`${sig}#${keyOf(blCur())}`) || blDriving !== 'toggles';
+  const i = Math.floor(blPos), f = blPos - i;
+  const lab = k => { const r = crossRender(k, blSwapped); return describe(r); };
+  $('blReadout').textContent = blDriving === 'toggles' ? `custom: ${describe(blCur())}` :
+    (f < 0.01 ? lab(i) : `${lab(i)} → ${lab(Math.min(8, i + 1))} (${Math.round(f * 100)}%)`);
+}
+$('blAnalyze').addEventListener('click', async () => {
+  const sig = blSig(); if (!sig) return;
+  const renders = blendSet();
+  const resp = await request(body(renders, true, true), $('blStatus'), `Blending (${renders.length} renders${winTag()}, ${model})`);
+  if (!resp) return;
+  await ingest(sig, renders, resp);
+  blDriving = 'slider'; syncBlendToggles(); refreshBlend(); setSources(); applyMix();
+  if (!playing) choose('render');
+});
+$('blRenderOne').addEventListener('click', async () => {
+  const sig = blSig(); if (!sig) return;
+  const renders = [blCur()];
+  const resp = await request(body(renders, true, false), $('blOneStatus'), 'Rendering');
+  if (!resp) return;
+  await ingest(sig, renders, resp); refreshBlend(); applyMix();
+});
+
+// ---------- auto-sweep (the FlowEdit morph player's runSweep, as a back-and-forth) ----------
+const auto = {eq: null, bl: null};
+function stopAuto(which) {
+  const was = !!auto[which];
+  if (auto[which]) { clearInterval(auto[which].timer); auto[which] = null; }
+  $(which === 'eq' ? 'eqAuto' : 'blAuto').textContent = 'Auto-sweep';
+  if (was) redrawMoving();        // one discrete update to where the sweep stopped
+}
+function startAuto(which) {
+  const slider = $(which === 'eq' ? 'eqSlider' : 'blSlider'), max = +slider.max;
+  const st = {dir: +slider.value >= max ? -1 : 1, last: performance.now(), v: +slider.value};
+  if (which === 'eq') eqDriving = 'slider'; else blDriving = 'slider';
+  st.timer = setInterval(() => {      // audio timer: smooth crossfade. Drawing is stepped by scheduleVisual()
+    const now = performance.now(), per = Math.max(0.5, parseFloat($(which === 'eq' ? 'eqSpeed' : 'blSpeed').value) || 3);
+    let v = st.v + st.dir * (now - st.last) / 1000 / per; st.last = now;
+    if (v >= max) { v = max; st.dir = -1; } if (v <= 0) { v = 0; st.dir = 1; }
+    st.v = v;
+    if (which === 'eq') { eqPos = v; syncEqToggles(); } else { blPos = v; syncBlendToggles(); }
+    applyAudio(); scheduleVisual();
+  }, 50);
+  auto[which] = st;
+  $(which === 'eq' ? 'eqAuto' : 'blAuto').textContent = 'Stop sweep';
+  if (!playing) startPlay();
+  choose('render');
+}
+$('eqAuto').addEventListener('click', () => auto.eq ? stopAuto('eq') : startAuto('eq'));
+$('blAuto').addEventListener('click', () => auto.bl ? stopAuto('bl') : startAuto('bl'));
+
+// ---------- player: one looping transport; every source starts aligned to it ----------
+let playing = false, t0 = 0, source = 'orig';      // source: orig | origB | ref | refB | render
+const voices = new Map();                           // key -> {node, gain, buf}
+function voice(key, buf) {
+  let v = voices.get(key);
+  if (v && v.buf === buf) return v;
+  if (v) killVoice(key);
+  const c = ctx(), node = c.createBufferSource(), gain = c.createGain();
+  node.buffer = buf; node.loop = true; gain.gain.value = 0;
+  node.connect(gain); gain.connect(master);
+  const when = c.currentTime + 0.03, dur = buf.duration;
+  node.start(when, (((when - t0) % dur) + dur) % dur);
+  v = {node, gain, buf}; voices.set(key, v);
+  return v;
+}
+function killVoice(key) {
+  const v = voices.get(key); if (!v) return; voices.delete(key);
+  const c = ctx(); v.gain.gain.setTargetAtTime(0, c.currentTime, 0.01);
+  try { v.node.stop(c.currentTime + 0.08); } catch (e) {}
+}
+function currentMix(src = source) {
+  // -> [{key, buf, g}] with equal-power weights, or [] when nothing is ready
+  if (tab === 'eq') {
+    const sig = eqSig(), m = meta.get(sig);
+    if (src === 'orig') return clipA.play ? [{key: 'origA:' + clipA.sig(), buf: clipA.play, g: 1}] : [];
+    if (src === 'ref') return m && m.refs.a ? [{key: 'ref:' + sig + 'a', buf: m.refs.a.buf, g: 1}] : [];
+    if (eqDriving === 'toggles') { const e = cache.get(`${sig}#${keyOf({a: [...eqKeep]})}`); return e ? [{key: 'r:' + sig + keyOf({a: [...eqKeep]}), buf: e.buf, g: 1, wav: e.wav, rate: e.rate, r: e.r}] : []; }
+    const i = Math.floor(eqPos), f = eqPos - i, j = Math.min(7, i + 1);
+    return pair(sig, eqSlotRender(i), eqSlotRender(j), f);
+  }
+  const sig = blSig(), m = meta.get(sig);
+  if (src === 'orig') return clipA.play ? [{key: 'origA:' + clipA.sig(), buf: clipA.play, g: 1}] : [];
+  if (src === 'origB') return clipB.play ? [{key: 'origB:' + clipB.sig(), buf: clipB.play, g: 1}] : [];
+  if (src === 'ref') return m && m.refs.a ? [{key: 'ref:' + sig + 'a', buf: m.refs.a.buf, g: 1}] : [];
+  if (src === 'refB') return m && m.refs.b ? [{key: 'ref:' + sig + 'b', buf: m.refs.b.buf, g: 1}] : [];
+  if (blDriving === 'toggles') { const r = blCur(), e = cache.get(`${sig}#${keyOf(r)}`); return e ? [{key: 'r:' + sig + keyOf(r), buf: e.buf, g: 1, wav: e.wav, rate: e.rate, r}] : []; }
+  const i = Math.floor(blPos), f = blPos - i, j = Math.min(8, i + 1);
+  return pair(sig, crossRender(i, blSwapped), crossRender(j, blSwapped), f);
+}
+function pair(sig, r1, r2, f) {
+  const e1 = cache.get(`${sig}#${keyOf(r1)}`), e2 = cache.get(`${sig}#${keyOf(r2)}`);
+  const out = [];
+  if (e1) out.push({key: 'r:' + sig + keyOf(r1), buf: e1.buf, g: Math.cos(f * Math.PI / 2), wav: e1.wav, rate: e1.rate, r: r1});
+  if (e2 && f > 0.005 && keyOf(r1) !== keyOf(r2)) out.push({key: 'r:' + sig + keyOf(r2), buf: e2.buf, g: Math.sin(f * Math.PI / 2), wav: e2.wav, rate: e2.rate, r: r2});
+  return out;
+}
+function applyAudio() {            // gains only: safe to call at audio rate, touches no DOM
+  if (!playing) return;
+  const mix = currentMix(), c = ctx(), keep = new Set(mix.map(x => x.key));
+  for (const k of [...voices.keys()]) if (!keep.has(k)) killVoice(k);
+  for (const x of mix) voice(x.key, x.buf).gain.gain.setTargetAtTime(x.g, c.currentTime, 0.012);
+}
+let dlFor = null;
+function applyMixUI() {            // labels, download and the views: called at the motion rate or on discrete actions
+  const mix = currentMix(), top = mix.slice().sort((x, y) => y.g - x.g)[0];   // download = the louder of the two
+  if ((top && top.key) !== dlFor) { dlFor = top && top.key; setDownload(top); }
+  $('nowPlaying').textContent = nowLabel(mix);
+  updateDlAll();
+  drawViz();
+}
+function applyMix() { applyAudio(); applyMixUI(); }
+
+// ---------- my sessions: a personal token's saved analyses (hub: GET /latentft/history) ----------
+// Opening one fetches its request (the exact clips and settings sent) and its result, puts both clips back, and
+// files the renders under the same keys a fresh Analyze would use, so everything plays, sweeps and downloads as if
+// it had just been rendered. Analyze again on a restored session is a cache hit (same bytes).
+let histOffset = 0;
+const authOnly = () => ({'Authorization': 'Bearer ' + $('token').value.trim()});
+async function loadHistory(reset) {
+  if (reset) { histOffset = 0; $('histList').innerHTML = ''; }
+  setStatus($('histStatus'), 'loading…');
+  let j;
+  try { const r = await fetch(`/latentft/history?limit=30&offset=${histOffset}`, {headers: authOnly(), cache: 'no-store'}); if (!r.ok) throw new Error(r.status); j = await r.json(); }
+  catch (e) { setStatus($('histStatus'), `could not load your sessions (${e.message || e})`, 'err'); return; }
+  const fmt = t => new Date(t * 1000).toLocaleString([], {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+  for (const s of j.results) {
+    const d = document.createElement('div'); d.className = 'librow'; d.tabIndex = 0; d.title = 'open this session';
+    d.innerHTML = '<span class="pl"></span><span></span><span class="genre"></span><span class="mono"></span><span></span>';
+    d.children[0].textContent = (s.tab || (s.two_clips ? 'blend' : 'eq')) === 'blend' ? 'Blend' : 'EQ';
+    d.children[1].textContent = [s.title_a, s.title_b].filter(Boolean).join('  +  ') || (s.two_clips ? 'two clips' : 'one clip');
+    d.children[2].textContent = [fmt(s.time), s.model, `seed ${s.seed ?? 0}`].join(' · ');
+    d.children[3].textContent = `${s.renders}`; d.children[3].title = 'renders';
+    const open = () => openSession(s, d);
+    d.addEventListener('click', open);
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    $('histList').appendChild(d);
+  }
+  histOffset += j.count;
+  $('histMore').hidden = histOffset >= j.total;
+  setStatus($('histStatus'), j.total ? `${j.total} session${j.total === 1 ? '' : 's'}; click one to open it` : 'nothing saved yet: Analyze something');
+}
+$('histBox').addEventListener('toggle', () => { if ($('histBox').open && !$('histList').children.length) loadHistory(true); });
+$('histMore').addEventListener('click', () => loadHistory(false));
+async function restoreClip(c, b64, title, key, start, bpm) {
+  const pcm = to22k(parseWav(unb64(b64)));
+  c.libId = null; c.libItem = bpm ? {bpm, title} : null; c.r.cstar.hidden = true; c.r.credit.hidden = true;
+  c.histStart = start != null ? start : null;
+  await c.setSource(pcmBuffer(pcm.ch), title, key, pcm);
+}
+async function openSession(s, row) {
+  if (busy) return;
+  setStatus($('histStatus'), `opening ${row.children[1].textContent}…`);
+  try {
+    const get = async part => { const r = await fetch(`/latentft/history/${encodeURIComponent(s.job)}/${part}`, {headers: authOnly()}); if (!r.ok) throw new Error(`${part} ${r.status}`); return r.json(); };
+    const [req, res] = await Promise.all([get('request'), get('result')]);
+    if (playing) stopPlay();
+    setModel(MODEL_BTNS.some(([, n]) => n === req.model) ? req.model : 'stereo');
+    $('seed').value = String(req.seed || 0);
+    const two = !!req.audio_b64_b;
+    setTab(two ? 'blend' : 'eq');
+    await restoreClip(clipA, req.audio_b64, s.title_a || 'clip A (from your sessions)', `hist:${s.job}:a`, s.a_start, req.bpm_a);
+    if (two) await restoreClip(clipB, req.audio_b64_b, s.title_b || 'clip B (from your sessions)', `hist:${s.job}:b`, s.b_start, req.bpm_b);
+    const renders = req.renders || [], sig = two ? blSig() : eqSig();
+    await ingest(sig, renders, res);
+    if (two) {
+      if (renders.length === 1) { blFromB = new Set(renders[0].b || []); blDriving = 'toggles'; }
+      else { blDriving = 'slider'; syncBlendToggles(); }
+      refreshBlend();
+    } else {
+      if (renders.length === 1) { eqKeep = new Set(renders[0].a || []); eqDriving = 'toggles'; }
+      else { eqDriving = 'slider'; syncEqToggles(); }
+      refreshEq();
+    }
+    setSources(); choose('render');
+    row.parentNode.querySelectorAll('.librow').forEach(r => r.setAttribute('aria-selected', String(r === row)));
+    setStatus($('histStatus'), `opened: ${renders.length} render${renders.length === 1 ? '' : 's'}. Press Play.`, 'ok');
+  } catch (err) { setStatus($('histStatus'), `could not open it: ${err.message || err}`, 'err'); }
+}
+
+// ---------- download all: every render of the current analysis as one zip ----------
+// A plain "stored" zip (no compression: FLAC and WAV do not shrink further), written here so no library is needed.
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {          // [{name, data: ArrayBuffer|Uint8Array}] -> Blob
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const now = new Date(), dosT = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosD = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosT, true); lh.setUint16(12, dosD, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+    parts.push(lh.buffer, name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, dosT, true); ch.setUint16(14, dosD, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, x) => a + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end.buffer], {type: 'application/zip'});
+}
+const isFlacBytes = ab => new Uint8Array(ab, 0, 4).every((v, i) => v === 'fLaC'.charCodeAt(i));
+const bandTag = r => ['a', 'b'].map(k => r[k] && r[k].length ? k.toUpperCase() + r[k].slice().sort((x, y) => x - y).join('-') : '').filter(Boolean).join('_') || 'none';
+function analysisFiles() {
+  const sig = tab === 'eq' ? eqSig() : blSig();
+  if (!sig) return [];
+  const files = [], seen = new Set();
+  for (const [k, e] of cache) {
+    if (!k.startsWith(sig + '#') || !e.wav) continue;
+    const name = `renders/${tab}_${bandTag(e.r || {})}.${isFlacBytes(e.wav) ? 'flac' : 'wav'}`;
+    if (!seen.has(name)) { seen.add(name); files.push({name, data: e.wav}); }
+  }
+  if (!files.length) return [];
+  const m = meta.get(sig) || {refs: {}};
+  const clipsUsed = tab === 'eq' ? [['A', clipA]] : [['A', clipA], ['B', clipB]];
+  for (const [t, c] of clipsUsed) {
+    if (c.winB64) files.push({name: `original_${t}.wav`, data: unb64(c.winB64)});
+    const ref = m.refs && m.refs[t.toLowerCase()];
+    if (ref && ref.wav) files.push({name: `model_hears_${t}.${isFlacBytes(ref.wav) ? 'flac' : 'wav'}`, data: ref.wav});
+  }
+  const d = new Date(), p2 = x => String(x).padStart(2, '0');
+  const lines = [`LatentFT ${tab === 'eq' ? 'Timescale EQ' : 'Blend'} - ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`,
+    `model: ${model}   seed: ${seedVal()}   ${files.filter(f => f.name.startsWith('renders/')).length} renders`,
+    ...clipsUsed.map(([t, c]) => `clip ${t}: ${c.name || '?'}  (${c.startS.toFixed(2)} s, ${c.selLen().toFixed(2)} s long)` +
+      (c.libItem && c.libItem.credit ? `  by ${c.libItem.credit}` : '')),
+    '', 'File names list the bands each render keeps: A1-2-3 = bands 1, 2 and 3 of clip A (1 = slowest, 8 = fastest);',
+    'in Blend, B5-6-7-8 = those bands from clip B. Renders are 22.05-kHz FLAC, as long as the selection.',
+    'https://latentft.csail.mit.edu  (LatentFT: Wang & Huang, ICLR 2026)'];
+  files.push({name: 'settings.txt', data: new TextEncoder().encode(lines.join('\n') + '\n')});
+  return files;
+}
+function updateDlAll() {            // cheap (runs at the motion rate): is any render of this analysis cached?
+  const sig = tab === 'eq' ? eqSig() : blSig();
+  $('dlAll').hidden = !sig || ![...cache.keys()].some(k => k.startsWith(sig + '#'));
+}
+$('dlAll').addEventListener('click', e => {
+  e.preventDefault();
+  const files = analysisFiles(); if (!files.length) return;
+  const nameOf = c => (c.name || 'clip').replace(/\.[a-z0-9]+$/i, '');
+  const base = `latentft_${tab}_${model}_${tab === 'eq' ? nameOf(clipA) : nameOf(clipA) + '+' + nameOf(clipB)}_s${seedVal()}`
+    .replace(/[^\w.+-]+/g, '_').replace(/_+/g, '_').slice(0, 120);
+  const url = URL.createObjectURL(zipStore(files)), a = document.createElement('a');
+  a.href = url; a.download = base + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+function nowLabel(mix) {
+  const names = {orig: 'original A', origB: 'original B', ref: 'what the model hears (A)', refB: 'what the model hears (B)', render: 'render'};
+  const custom = tab === 'eq' ? eqDriving === 'toggles' && meta.get(eqSig()) : blDriving === 'toggles' && meta.get(blSig());
+  if (!mix.length) return source === 'render' ? (custom ? 'this combination is not rendered yet: press Render' : 'no render yet: Analyze first') : (source.startsWith('ref') ? 'Analyze first to hear what the model hears' : 'no clip yet');
+  return `playing: ${names[source]}` + (source === 'render' ? `, ${model}` : '');
+}
+let dlUrl = null;
+function setDownload(x) {
+  if (dlUrl) { URL.revokeObjectURL(dlUrl); dlUrl = null; }
+  const wav = x ? (x.wav || (x.buf ? encodeWav(x.buf) : null)) : null;
+  if (!wav) { $('dl').hidden = true; return; }
+  const isFlac = new Uint8Array(wav, 0, 4).every((v, i) => v === 'fLaC'.charCodeAt(i));
+  dlUrl = URL.createObjectURL(new Blob([wav], {type: isFlac ? 'audio/flac' : 'audio/wav'}));
+  $('dl').textContent = `Download this (${isFlac ? 'FLAC' : 'WAV'})`;
+  $('dl').href = dlUrl; $('dl').hidden = false;
+  const which = source === 'render' && x.key ? '_' + model + '_' + ((x.key.match(/a:[\d,]*\|b:[\d,]*$/) || [''])[0]).replace('a:', 'A').replace('|b:', '_B').replace(/,/g, '') : '';
+  $('dl').download = `latentft_${tab}_${source}${which}`.replace(/[^\w.-]+/g, '_').replace(/_+/g, '_') + (isFlac ? '.flac' : '.wav');
+}
+async function startPlay() {
+  const c = ctx(); await c.resume();
+  stopPreview();
+  t0 = c.currentTime + 0.03; playing = true;
+  $('play').textContent = '■ Stop';
+  applyMix();
+  vizLoop();
+}
+function stopPlay() {
+  playing = false;
+  for (const k of [...voices.keys()]) killVoice(k);
+  $('play').textContent = '▶ Play';
+}
+$('play').addEventListener('click', () => playing ? stopPlay() : startPlay());
+function setSources() {
+  const opts = sourceOpts();
+  if (!opts.some(o => o[0] === source)) source = 'orig';
+  const el = $('srcs'); el.innerHTML = '';
+  for (const [k, lab] of opts) {
+    const b = document.createElement('button'); b.textContent = lab; b.setAttribute('aria-pressed', String(k === source));
+    b.addEventListener('click', () => choose(k)); el.appendChild(b);
+  }
+}
+function choose(k) { source = k; setSources(); applyMix(); }
+
+function sourceOpts() {
+  return tab === 'eq'
+    ? [['orig', 'Original'], ['ref', 'What the model hears'], ['render', 'Render']]
+    : [['orig', 'Original A'], ['origB', 'Original B'], ['ref', 'Model hears A'], ['refB', 'Model hears B'], ['render', 'Render']];
+}
+
+// ---------- views: spectrogram, rhythm lanes, rate axis ----------
+const FFTN = 1024, NMEL = 80, FMAX = 11025, DB_RANGE = 80;
+const hann = Float32Array.from({length: FFTN}, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FFTN));
+const fftRev = new Uint32Array(FFTN);
+for (let i = 0, nb = Math.log2(FFTN); i < FFTN; i++) { let r = 0; for (let k = 0; k < nb; k++) r |= ((i >> k) & 1) << (nb - 1 - k); fftRev[i] = r; }
+const twr = new Float32Array(FFTN / 2), twi = new Float32Array(FFTN / 2);
+for (let i = 0; i < FFTN / 2; i++) { twr[i] = Math.cos(-2 * Math.PI * i / FFTN); twi[i] = Math.sin(-2 * Math.PI * i / FFTN); }
+function fft(re, im) {       // in place, radix 2
+  for (let i = 0; i < FFTN; i++) { const j = fftRev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let size = 2; size <= FFTN; size <<= 1) {
+    const half = size >> 1, step = FFTN / size;
+    for (let i = 0; i < FFTN; i += size) for (let j = 0; j < half; j++) {
+      const k = j * step, a = i + j, b = a + half;
+      const tr = re[b] * twr[k] - im[b] * twi[k], ti = re[b] * twi[k] + im[b] * twr[k];
+      re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+    }
+  }
+}
+const melBanks = new Map();
+function melBank(sr) {        // triangular mel filters, 0 to 11 kHz like the model's own mel
+  if (melBanks.has(sr)) return melBanks.get(sr);
+  const h2m = f => 2595 * Math.log10(1 + f / 700), m2h = m => 700 * (10 ** (m / 2595) - 1);
+  const mmax = h2m(Math.min(FMAX, sr / 2)), pts = [];
+  for (let i = 0; i < NMEL + 2; i++) pts.push(m2h(mmax * i / (NMEL + 1)));
+  const binHz = sr / FFTN, bank = [];
+  for (let m = 0; m < NMEL; m++) {
+    const [f0, f1, f2] = [pts[m], pts[m + 1], pts[m + 2]];
+    const lo = Math.max(0, Math.floor(f0 / binHz)), hi = Math.min(FFTN / 2, Math.ceil(f2 / binHz));
+    const w = new Float32Array(hi - lo + 1);
+    for (let k = lo; k <= hi; k++) { const f = k * binHz; w[k - lo] = Math.max(0, f < f1 ? (f - f0) / (f1 - f0) : (f2 - f) / (f2 - f1)); }
+    bank.push({lo, w});
+  }
+  melBanks.set(sr, bank); return bank;
+}
+const LUT = (() => {          // a viridis-like map: dark = quiet, yellow = loud; readable in both themes
+  const st = [[13, 8, 35], [59, 28, 110], [33, 104, 141], [32, 164, 134], [134, 209, 76], [250, 231, 33]], out = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255 * (st.length - 1), k = Math.min(st.length - 2, Math.floor(x)), f = x - k;
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(st[k][c] + (st[k + 1][c] - st[k][c]) * f);
+  }
+  return out;
+})();
+const analyses = new WeakMap();      // AudioBuffer -> {frames, onset, img}
+function analyze(buf) {
+  let a = analyses.get(buf); if (a) return a;
+  const sr = buf.sampleRate, n = buf.length, ch = buf.numberOfChannels, x = new Float32Array(n);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / ch; }
+  const hop = Math.max(1, Math.round(256 * sr / SR)), frames = Math.max(2, Math.floor(n / hop));
+  const bank = melBank(sr), mel = new Float32Array(frames * NMEL), re = new Float32Array(FFTN), im = new Float32Array(FFTN);
+  let mx = -1e9;
+  for (let t = 0; t < frames; t++) {
+    const s0 = t * hop - FFTN / 2;
+    for (let i = 0; i < FFTN; i++) { const j = s0 + i; re[i] = (j >= 0 && j < n ? x[j] : 0) * hann[i]; im[i] = 0; }
+    fft(re, im);
+    for (let m = 0; m < NMEL; m++) {
+      const {lo, w} = bank[m]; let p = 0;
+      for (let k = 0; k < w.length; k++) { const q = lo + k; p += w[k] * (re[q] * re[q] + im[q] * im[q]); }
+      const db = 10 * Math.log10(p + 1e-10); mel[t * NMEL + m] = db; if (db > mx) mx = db;
+    }
+  }
+  // onset strength: positive log-mel flux summed over bands (quiet bins clamped so noise floor flicker is ignored), smoothed
+  const floor = mx - DB_RANGE, on = new Float32Array(frames);
+  for (let t = 1; t < frames; t++) {
+    let s = 0;
+    for (let m = 0; m < NMEL; m++) { const d = Math.max(floor, mel[t * NMEL + m]) - Math.max(floor, mel[(t - 1) * NMEL + m]); if (d > 0) s += d; }
+    on[t] = s;
+  }
+  const sm = new Float32Array(frames), K = [1, 2, 3, 2, 1]; let omax = 1e-9;
+  for (let t = 0; t < frames; t++) {
+    let s = 0, ws = 0;
+    for (let k = -2; k <= 2; k++) { const u = t + k; if (u >= 0 && u < frames) { s += K[k + 2] * on[u]; ws += K[k + 2]; } }
+    sm[t] = s / ws; if (sm[t] > omax) omax = sm[t];
+  }
+  for (let t = 0; t < frames; t++) sm[t] /= omax;
+  const img = document.createElement('canvas'); img.width = frames; img.height = NMEL;
+  const g = img.getContext('2d'), id = g.createImageData(frames, NMEL);
+  for (let t = 0; t < frames; t++) for (let m = 0; m < NMEL; m++) {
+    const v = Math.max(0, Math.min(255, Math.round((mel[t * NMEL + m] - floor) / DB_RANGE * 255))), o = ((NMEL - 1 - m) * frames + t) * 4;
+    id.data[o] = LUT[v * 3]; id.data[o + 1] = LUT[v * 3 + 1]; id.data[o + 2] = LUT[v * 3 + 2]; id.data[o + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  a = {frames, onset: sm, img}; analyses.set(buf, a); return a;
+}
+function pearson(a, b) {
+  const n = Math.min(a.length, b.length); if (n < 3) return NaN;
+  let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n;
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+  return sab / Math.sqrt(saa * sbb + 1e-12);
+}
+const rateImgs = new WeakMap();      // rate_db rows -> canvas (columns x channels)
+function rateImage(rows) {
+  let c = rateImgs.get(rows); if (c) return c;
+  const H = rows.length, W = rows[0].length; c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), id = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = Math.max(0, Math.min(255, Math.round((rows[y][x] + 60) / 60 * 255))), o = (y * W + x) * 4;
+    id.data[o] = LUT[v * 3]; id.data[o + 1] = LUT[v * 3 + 1]; id.data[o + 2] = LUT[v * 3 + 2]; id.data[o + 3] = 255;
+  }
+  g.putImageData(id, 0, 0); rateImgs.set(rows, c); return c;
+}
+function fit(cv) {            // size the backing store to the element, in device pixels
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return {g: cv.getContext('2d'), w, h, dpr};
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function emptyNote(cv, msg) {
+  const {g, w, h, dpr} = fit(cv); g.clearRect(0, 0, w, h);
+  g.fillStyle = css('--muted'); g.font = `${12 * dpr}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(msg, w / 2, h / 2);
+}
+function playhead(g, w, h, pos, dpr) {
+  if (pos == null) return;
+  const x = Math.round(pos * (w - 1));
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - dpr, 0, 3 * dpr, h);
+  g.fillStyle = '#FFFFFF'; g.fillRect(x, 0, dpr, h);
+}
+// what the views show
+function vizTop(src) { const m = currentMix(src); return m.slice().sort((x, y) => y.g - x.g)[0] || null; }
+function vizSig() { return tab === 'eq' ? eqSig() : blSig(); }
+function vizNow() {           // playhead position 0..1 of the audible buffer, or null when stopped
+  const c = ac; if (!c || !MOTION[motion]) return null;
+  if (previewNode && previewBuf) return ((c.currentTime - previewT0) % previewBuf.duration) / previewBuf.duration;
+  if (!playing) return null;
+  const top = vizTop(); if (!top) return null;
+  const d = top.buf.duration; return ((((c.currentTime - t0) % d) + d) % d) / d;
+}
+// ---------- constant-Q spectrogram ----------
+// 24 bins per octave from C1 (32.70 Hz) to just under 11.025 kHz (the Nyquist of the model's 22.05-kHz audio).
+// Variable Q: the signal is halved in rate once per octave (half-band FIR, the HB taps above), and every octave is
+// analysed with the same 136-sample Hann window on its own rate, i.e. about 6 ms in the top octave and 1.6 s in the
+// lowest. The top octaves hop 128 samples (5.8 ms) so attacks are vertical edges; the slow low octaves hop with
+// their window (1/8 of it) and are interpolated between their frames. Cached per AudioBuffer.
+const CQ_BPO = 24, CQ_FMIN = 32.70320, CQ_SR = 22050, CQ_HOP = 128, CQ_N = 256, CQ_W = 136, CQ_RANGE = 70;
+const CQ_BINS = Math.floor(CQ_BPO * Math.log2((CQ_SR / 2) / CQ_FMIN));          // 201: C1 .. F9
+const CQ_FPS = CQ_SR / CQ_HOP;
+const cqFreq = k => CQ_FMIN * Math.pow(2, k / CQ_BPO);
+function makeFFT(N) {
+  const nb = Math.log2(N), rev = new Uint32Array(N), cr = new Float32Array(N / 2), ci = new Float32Array(N / 2);
+  for (let i = 0; i < N; i++) { let r = 0; for (let k = 0; k < nb; k++) r |= ((i >> k) & 1) << (nb - 1 - k); rev[i] = r; }
+  for (let i = 0; i < N / 2; i++) { cr[i] = Math.cos(-2 * Math.PI * i / N); ci[i] = Math.sin(-2 * Math.PI * i / N); }
+  return (re, im) => {
+    for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= N; size <<= 1) {
+      const half = size >> 1, step = N / size;
+      for (let i = 0; i < N; i += size) for (let j = 0; j < half; j++) {
+        const k = j * step, a = i + j, b = a + half, tr = re[b] * cr[k] - im[b] * ci[k], ti = re[b] * ci[k] + im[b] * cr[k];
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  };
+}
+const fft256 = makeFFT(CQ_N);
+const HBF = Float32Array.from(HB, t => t / 32768);
+function halfDown(x) {            // half-band lowpass, keep every other sample (the same filter the uploads use)
+  const n = x.length, m = Math.ceil(n / 2), y = new Float32Array(m);
+  for (let k = 0; k < m; k++) {
+    let acc = 0; const c0 = 2 * k - HB_C;
+    for (let j = 0; j < HBF.length; j++) { const t = c0 + j; if (t >= 0 && t < n) acc += HBF[j] * x[t]; }
+    y[k] = acc;
+  }
+  return y;
+}
+const cqts = new WeakMap();
+const cqWin = Float32Array.from({length: CQ_W}, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / CQ_W));
+function cqt(buf) {               // -> {frames, img (frames x CQ_BINS canvas), dur}
+  let a = cqts.get(buf); if (a) return a;
+  const ch = buf.numberOfChannels, n0 = buf.length;
+  let x = new Float32Array(n0);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n0; i++) x[i] += d[i] / ch; }
+  if (buf.sampleRate !== CQ_SR) {   // playback copies run at the context's rate; their content stops at 11 kHz
+    const r = buf.sampleRate / CQ_SR, m = Math.floor((n0 - 1) / r) + 1, y = new Float32Array(m);
+    for (let i = 0; i < m; i++) { const t = i * r, k = Math.floor(t), f = t - k; y[i] = x[k] * (1 - f) + (k + 1 < n0 ? x[k + 1] : 0) * f; }
+    x = y;
+  }
+  const n = x.length, frames = Math.max(1, Math.ceil(n / CQ_HOP)), pw = new Float32Array(frames * CQ_BINS);
+  const re = new Float32Array(CQ_N), im = new Float32Array(CQ_N);
+  let sig = x, level = 0, top = CQ_BINS - 1;
+  while (top >= 0) {
+    const srL = CQ_SR / (1 << level), lo = srL / 4;                      // this level covers (srL/4, srL/2]
+    const ks = []; while (top >= 0 && cqFreq(top) > lo) ks.push(top--);
+    if (ks.length) {
+      const scale = 1 << level, hopO = Math.max(CQ_HOP, Math.round(CQ_W * scale / 8));     // hop in 22.05-kHz samples
+      const nL = Math.max(1, Math.ceil(n / hopO)), lev = new Float32Array(nL * ks.length);
+      for (let i = 0; i < nL; i++) {
+        const c = (i * hopO) / scale - CQ_W / 2;                              // window start, in this level's samples
+        for (let t = 0; t < CQ_N; t++) { re[t] = 0; im[t] = 0; }
+        for (let t = 0; t < CQ_W; t++) { const u = Math.round(c) + t; if (u >= 0 && u < sig.length) re[t] = sig[u] * cqWin[t]; }
+        fft256(re, im);
+        ks.forEach((k, j) => {
+          const pos = cqFreq(k) / srL * CQ_N, b0 = Math.floor(pos), f = pos - b0;
+          const p0 = re[b0] * re[b0] + im[b0] * im[b0], p1 = re[b0 + 1] * re[b0 + 1] + im[b0 + 1] * im[b0 + 1];
+          lev[i * ks.length + j] = p0 * (1 - f) + p1 * f;
+        });
+      }
+      for (let t = 0; t < frames; t++) {          // between a slow level's frames, interpolate (top levels: 1:1)
+        const u = t * CQ_HOP / hopO, i0 = Math.min(nL - 1, Math.floor(u)), i1 = Math.min(nL - 1, i0 + 1), f = u - Math.floor(u);
+        for (let j = 0; j < ks.length; j++) pw[t * CQ_BINS + ks[j]] = lev[i0 * ks.length + j] * (1 - f) + lev[i1 * ks.length + j] * f;
+      }
+    }
+    if (top < 0) break;
+    sig = halfDown(sig); level++;
+  }
+  let mx = 1e-20; for (let i = 0; i < pw.length; i++) if (pw[i] > mx) mx = pw[i];
+  const ref = 10 * Math.log10(mx);
+  const img = document.createElement('canvas'); img.width = frames; img.height = CQ_BINS;
+  const g = img.getContext('2d'), id = g.createImageData(frames, CQ_BINS);
+  for (let t = 0; t < frames; t++) for (let k = 0; k < CQ_BINS; k++) {
+    const db = 10 * Math.log10(pw[t * CQ_BINS + k] + 1e-20) - ref;
+    const v = Math.max(0, Math.min(255, Math.round((db + CQ_RANGE) / CQ_RANGE * 255))), o = ((CQ_BINS - 1 - k) * frames + t) * 4;
+    id.data[o] = LUT[v * 3]; id.data[o + 1] = LUT[v * 3 + 1]; id.data[o + 2] = LUT[v * 3 + 2]; id.data[o + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  a = {frames, img, dur: n / CQ_SR, pw, ref}; cqts.set(buf, a); return a;
+}
+// paging: the view is a static page of `span` seconds; it turns to the next page in one step (never scrolls)
+let specPage = 0;
+const specSpan = dur => { const z = +$('specZoom').value; return z > 0 ? Math.min(z, dur) : dur; };
+$('specZoom').addEventListener('change', () => { specPage = 0; drawViz(); });
+$('specFollow').addEventListener('change', () => drawViz());
+function drawSpec(pos) {
+  const cv = $('spec'), ov = $('specOv'), buf = previewNode && previewBuf ? previewBuf : (vizTop() || {}).buf;
+  $('specLab').textContent = previewNode ? 'of the preview' : `of what is playing${source === 'render' ? ' (render)' : ''}`;
+  if (!buf) { emptyNote(cv, 'pick a clip and press Play'); emptyNote(ov, ''); $('specPageLab').textContent = ''; return; }
+  const a = cqt(buf), {g, w, h, dpr} = fit(cv), dur = a.dur, span = specSpan(dur), pages = Math.max(1, Math.ceil(dur / span - 1e-9));
+  if ($('specFollow').checked && pos != null) specPage = Math.min(pages - 1, Math.floor(pos * dur / span));
+  specPage = Math.max(0, Math.min(pages - 1, specPage));
+  const LW = 46 * dpr, iw = w - LW, t0p = specPage * span, sx = t0p * CQ_FPS, sw = Math.min(span * CQ_FPS, a.frames - sx);
+  g.clearRect(0, 0, w, h);
+  g.imageSmoothingEnabled = false;          // keep attacks crisp when zoomed in
+  if (sw > 0) g.drawImage(a.img, sx, 0, sw, CQ_BINS, LW, 0, iw * (sw / (span * CQ_FPS)), h);
+  // legend + gridlines at every C; C4 (middle C) emphasised
+  g.font = `${10 * dpr}px ui-monospace, Menlo, monospace`; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let o = 1; o <= 9; o++) {
+    const k = (o - 1) * CQ_BPO; if (k >= CQ_BINS) break;
+    const y = Math.round(h - (k + 0.5) / CQ_BINS * h), c4 = o === 4;
+    g.fillStyle = c4 ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.28)'; g.fillRect(LW, y, iw, c4 ? Math.max(1, 1.5 * dpr) : Math.max(1, dpr * .75));
+    g.fillStyle = c4 ? css('--ink') : css('--muted'); g.font = `${c4 ? 'bold ' : ''}${(c4 ? 11 : 10) * dpr}px ui-monospace, Menlo, monospace`;
+    g.fillText(c4 ? 'C4 ●' : `C${o}`, LW - 4 * dpr, Math.min(h - 6 * dpr, Math.max(6 * dpr, y)));
+  }
+  g.fillStyle = css('--line'); g.fillRect(LW - dpr, 0, dpr, h);
+  // time ticks along the bottom of the page
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.font = `${9 * dpr}px ui-monospace, Menlo, monospace`;
+  const tick = span <= 2 ? 0.25 : span <= 4 ? 0.5 : span <= 12 ? 1 : 2;
+  for (let t = Math.ceil(t0p / tick) * tick; t < t0p + span - 1e-9; t += tick) {
+    const x = LW + (t - t0p) / span * iw; g.fillRect(Math.round(x), h - 4 * dpr, Math.max(1, dpr), 4 * dpr);
+    if (Math.abs(t - Math.round(t)) < 1e-6) g.fillText(`${Math.round(t)} s`, x + 2 * dpr, h - 4 * dpr);
+  }
+  if (pos != null) {
+    const tp = pos * dur;
+    if (tp >= t0p && tp <= t0p + span) { const x = Math.round(LW + (tp - t0p) / span * iw); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - dpr, 0, 3 * dpr, h); g.fillStyle = '#FFFFFF'; g.fillRect(x, 0, dpr, h); }
+  }
+  $('specPageLab').textContent = pages > 1 ? `${t0p.toFixed(1)}–${Math.min(dur, t0p + span).toFixed(1)} s of ${dur.toFixed(1)} s` : '';
+  // overview: the whole selection, with the shown page outlined
+  const o = fit(ov);
+  o.g.clearRect(0, 0, o.w, o.h); o.g.imageSmoothingEnabled = true;
+  o.g.drawImage(a.img, 0, 0, a.frames, CQ_BINS, LW, 0, o.w - LW, o.h);
+  o.g.fillStyle = css('--muted'); o.g.font = `${9 * o.dpr}px ui-monospace, Menlo, monospace`; o.g.textAlign = 'right'; o.g.textBaseline = 'middle';
+  o.g.fillText('all', LW - 4 * o.dpr, o.h / 2);
+  const bx = LW + t0p / dur * (o.w - LW), bw = Math.max(2 * o.dpr, span / dur * (o.w - LW));
+  o.g.lineWidth = 2 * o.dpr; o.g.strokeStyle = '#FFFFFF'; o.g.strokeRect(bx + o.dpr, o.dpr, bw - 2 * o.dpr, o.h - 2 * o.dpr);
+  if (pos != null) { o.g.fillStyle = '#FFFFFF'; o.g.fillRect(Math.round(LW + pos * (o.w - LW)), 0, o.dpr, o.h); }
+}
+// choosing a page on the overview strip (click or drag); this stops following the playhead until re-ticked
+(() => {
+  const ov = $('specOv'); let down = false;
+  const pick = e => {
+    const buf = previewNode && previewBuf ? previewBuf : (vizTop() || {}).buf; if (!buf) return;
+    const a = cqt(buf), b = ov.getBoundingClientRect(), LW = 46, f = Math.max(0, Math.min(1, (e.clientX - b.left - LW) / (b.width - LW)));
+    const span = specSpan(a.dur), page = Math.min(Math.ceil(a.dur / span - 1e-9) - 1, Math.floor(f * a.dur / span));
+    if (page === specPage && !$('specFollow').checked) return;
+    $('specFollow').checked = false; specPage = page;
+    if (now || !MOTION[motion]) { if (now) drawSpec(vizNow()); } else scheduleVisual();   // dragging: stepped like all motion
+  };
+  let now = false;
+  ov.addEventListener('pointerdown', e => { down = true; now = true; pick(e); now = false; });
+  ov.addEventListener('pointermove', e => {
+    if (down && e.pointerType === 'mouse' && !(e.buttons & 1)) { down = false; return; }   // a release we never heard
+    if (down) pick(e);
+  });
+  const up = e => { if (!down) return; down = false; now = true; pick(e); now = false; };
+  ov.addEventListener('pointerup', up);
+  for (const ev of ['pointercancel', 'pointerleave', 'lostpointercapture']) ov.addEventListener(ev, () => { down = false; });
+  window.addEventListener('blur', () => { down = false; });
+})();
+function laneSet() {          // [{name, col, buf, width}] for the rhythm lanes
+  const sig = vizSig(), m = meta.get(sig) || {refs: {}}, r = vizTop('render');
+  const out = [];
+  if (tab === 'eq') {
+    const ref = m.refs.a ? m.refs.a.buf : clipA.play;
+    if (ref) out.push({name: m.refs.a ? 'original (what the model hears)' : 'original', col: css('--ca'), buf: ref, lw: 1.5});
+  } else {
+    const ra = m.refs.a ? m.refs.a.buf : clipA.play, rb = m.refs.b ? m.refs.b.buf : clipB.play;
+    if (ra) out.push({name: 'A', col: css('--ca'), buf: ra, lw: 1.5});
+    if (rb) out.push({name: 'B', col: css('--cb'), buf: rb, lw: 1.5});
+  }
+  if (r) out.push({name: 'render', col: css('--ink'), buf: r.buf, lw: 2.2, render: true});
+  return out;
+}
+let laneKeyFor = '';
+function drawLanes(pos) {
+  const cv = $('lanes'), set = laneSet();
+  if (!set.length) { emptyNote(cv, 'pick a clip'); $('laneCorr').textContent = ''; $('laneKey').textContent = ''; return; }
+  const {g, w, h, dpr} = fit(cv); g.clearRect(0, 0, w, h);
+  const pad = 5 * dpr;
+  for (const L of set) {
+    const on = analyze(L.buf).onset, n = on.length;
+    g.strokeStyle = L.col; g.lineWidth = L.lw * dpr; g.globalAlpha = L.render ? 1 : 0.85; g.beginPath();
+    for (let px = 0; px < w; px++) {       // per pixel: the peak of the frames it covers, so short onsets stay visible
+      const i0 = Math.floor(px / w * n), i1 = Math.max(i0 + 1, Math.floor((px + 1) / w * n));
+      let v = 0; for (let i = i0; i < i1 && i < n; i++) v = Math.max(v, on[i]);
+      const y = h - pad - v * (h - 2 * pad);
+      if (px === 0) g.moveTo(px, y); else g.lineTo(px, y);
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  playhead(g, w, h, pos, dpr);
+  const key = set.map(L => L.name + L.col).join('|');
+  if (key !== laneKeyFor) {
+    laneKeyFor = key; $('laneKey').innerHTML = '';
+    for (const L of set) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = L.col; s.append(i, L.name); $('laneKey').appendChild(s); }
+  }
+  const rr = set.find(L => L.render);
+  if (!rr) { $('laneCorr').textContent = ''; return; }
+  const ro = analyze(rr.buf).onset, refs = set.filter(L => !L.render);
+  $('laneCorr').textContent = 'rhythm ' + refs.map(L => `like ${L.name === 'A' || L.name === 'B' ? L.name : 'the original'} ${pearson(ro, analyze(L.buf).onset).toFixed(2)}`).join(' / ');
+}
+function rateAxis(hz) {       // f -> 0..1 across the heatmap: columns are log-spaced centres
+  const r = hz.length > 1 ? hz[1] / hz[0] : 2, e0 = hz[0] / Math.sqrt(r), e1 = hz[hz.length - 1] * Math.sqrt(r);
+  return f => f <= e0 ? 0 : Math.min(1, Math.log(f / e0) / Math.log(e1 / e0));
+}
+function drawRate(cv, rows, hz, bands, owners, mus) {
+  // owners: per band null | 'keep' | 'A' | 'B'; mus: {beat, sixteenth} band numbers
+  if (!rows || !hz) { emptyNote(cv, rows === undefined ? 'Analyze first' : 'needs the updated worker (rate_db)'); return; }
+  const {g, w, h, dpr} = fit(cv), axisH = 16 * dpr, H = h - axisH;
+  g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false; g.drawImage(rateImage(rows), 0, 0, w, H);
+  const X = rateAxis(hz), B = bands || BANDS.map(b => ({band: b.band, lo_hz: b.lo, hi_hz: b.hi}));
+  g.font = `${10 * dpr}px ui-monospace, Menlo, monospace`; g.textAlign = 'center';
+  B.forEach((b, i) => {
+    const x0 = X(b.lo_hz) * w, x1 = X(b.hi_hz) * w, own = owners ? owners[i] : null;
+    if (i > 0) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(Math.round(x0), 0, Math.max(1, dpr), H); }
+    if (own) {
+      const col = own === 'A' ? css('--ca') : own === 'B' ? css('--cb') : '#FFFFFF';
+      g.lineWidth = 2.5 * dpr; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeRect(x0 + 2 * dpr, 2 * dpr, x1 - x0 - 4 * dpr, H - 4 * dpr);
+      g.lineWidth = 1.6 * dpr; g.strokeStyle = col; g.strokeRect(x0 + 2 * dpr, 2 * dpr, x1 - x0 - 4 * dpr, H - 4 * dpr);
+    }
+    if (x1 - x0 > 9 * dpr) {
+      g.textBaseline = 'top'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(String(b.band), (x0 + x1) / 2 + dpr, 4 * dpr + dpr);
+      g.fillStyle = own === 'A' ? css('--ca') : own === 'B' ? css('--cb') : '#FFFFFF'; g.fillText(own === 'A' || own === 'B' ? `${b.band}${own}` : String(b.band), (x0 + x1) / 2, 4 * dpr);
+    }
+    const tag = mus && mus.beat === b.band ? 'beat' : mus && mus.sixteenth === b.band ? '16th' : '';
+    if (tag && x1 - x0 > 14 * dpr) { g.textBaseline = 'bottom'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect((x0 + x1) / 2 - 15 * dpr, H - 16 * dpr, 30 * dpr, 13 * dpr); g.fillStyle = '#FFE08A'; g.fillText(tag, (x0 + x1) / 2, H - 4 * dpr); }
+  });
+  // axis
+  g.fillStyle = css('--muted'); g.textBaseline = 'bottom';
+  for (const f of [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 40]) {
+    const x = X(f) * w; if (x < 10 * dpr || x > w - 10 * dpr) continue;
+    g.fillRect(Math.round(x), H, Math.max(1, dpr), 3 * dpr); g.fillText(f < 1 ? String(f) : `${f}`, x, h - 1 * dpr);
+  }
+  g.textAlign = 'right'; g.fillText('Hz', w - 2 * dpr, h - 1 * dpr);
+}
+let rateWhich = 'a';
+$('rwA').addEventListener('click', () => { rateWhich = 'a'; $('rwA').setAttribute('aria-pressed', 'true'); $('rwB').setAttribute('aria-pressed', 'false'); drawViz(); });
+$('rwB').addEventListener('click', () => { rateWhich = 'b'; $('rwB').setAttribute('aria-pressed', 'true'); $('rwA').setAttribute('aria-pressed', 'false'); drawViz(); });
+function drawRates() {
+  const sig = vizSig(), m = meta.get(sig), r = vizTop('render');
+  $('rateWhich').hidden = tab !== 'blend';
+  const which = tab === 'blend' ? rateWhich : 'a', ref = m && m.refs[which], clipM = m && m['clip_' + which];
+  const mus = c => c && c.bpm ? {beat: c.beat_band, sixteenth: c.sixteenth_band} : null;
+  // input: in Blend, outline the bands this clip contributes to the current render
+  let inOwn = null, outOwn = null;
+  if (r && r.r) {
+    if (tab === 'eq') { const keep = new Set(r.r.a || []); outOwn = ALL.map(k => keep.has(k) ? 'keep' : null); inOwn = outOwn; }
+    else {
+      const A = new Set(r.r.a || []), Bs = new Set(r.r.b || []);
+      outOwn = ALL.map(k => A.has(k) ? 'A' : Bs.has(k) ? 'B' : null);
+      inOwn = ALL.map(k => (which === 'a' ? A : Bs).has(k) ? which.toUpperCase() : null);
+    }
+  }
+  $('rateInLab').textContent = tab === 'blend' ? `input ${which.toUpperCase()} (what the model hears)` : 'input (what the model hears)';
+  $('rateOutLab').textContent = r ? `render: ${describe(r.r || {})}` : 'render';
+  drawRate($('rateIn'), m ? (ref ? ref.rate : undefined) : undefined, m && m.rateHz, m && m.bands, inOwn, mus(clipM));
+  drawRate($('rateOut'), r ? r.rate : undefined, m && m.rateHz, m && m.bands, outOwn, mus(m && m.clip_a));
+  $('rateHint').textContent = tab === 'eq'
+    ? 'Outlined bands are kept from the input; the decoder made up everything else.'
+    : 'Each band is outlined in the colour of the clip it comes from: A orange, B blue.';
+}
+let vizTimer = null;
+function drawViz() { visLast = performance.now(); const pos = vizNow(); drawSpec(pos); drawLanes(pos); drawRates(); }
+function vizLoop() {               // the playheads step at the motion rate (see "motion limit" above), never faster
+  if (vizTimer) { clearInterval(vizTimer); vizTimer = null; }
+  const iv = MOTION[motion];
+  drawViz();
+  if (!iv) return;                 // off: no playhead at all
+  if (visTimer) { clearTimeout(visTimer); visTimer = null; }  // the interval below takes over as the one painter
+  // checks every 50 ms, paints only when a full interval has passed since the last paint (paintTick)
+  vizTimer = setInterval(() => {
+    if (!(playing || previewNode)) { clearInterval(vizTimer); vizTimer = null; if (visDirty) { visDirty = false; redrawMoving(); } else drawViz(); return; }
+    paintTick();
+  }, 50);
+}
+window.addEventListener('resize', () => drawViz());
+
+// ---------- wiring ----------
+function setMotion(m) {
+  motion = m in MOTION ? m : '4';
+  try { localStorage.setItem('lft.motion', motion); } catch (e) {}
+  $('motionSel').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === motion)));
+  if (visTimer) { clearTimeout(visTimer); visTimer = null; }
+  if (playing || previewNode) vizLoop(); else drawViz();
+}
+$('motionSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setMotion(b.dataset.m)));
+function setButtons() {
+  $('eqAnalyze').disabled = busy || !clipA.winB64;
+  $('blAnalyze').disabled = busy || !clipA.winB64 || !clipB.winB64;
+  $('eqRenderOne').disabled = busy; $('blRenderOne').disabled = busy;
+  $('play').disabled = !clipA.play;
+  const K = clipA.buf ? nWindows(clipA.lenS) : 1, more = K > 1 ? ` × ${K} model windows, about ${K}× the time` : '';
+  if (!busy && !/done|failed|could not|token|GPU is/.test($('eqStatus').textContent))
+    $('eqStatus').textContent = `Analyze: 27 renders${more}${K > 1 ? '' : ', about 20 s on the GPU'}.`;
+  if (!busy && !/done|failed|could not|token|GPU is/.test($('blStatus').textContent))
+    $('blStatus').textContent = `Analyze blend: 16 renders${more}${K > 1 ? '' : ', about 15 s on the GPU'}.`;
+}
+function refreshAll() { setButtons(); refreshEq(); refreshBlend(); applyMix(); }
+function onClipsChanged(clip) {
+  // B follows A's loop length: re-cut B whenever A's length changes
+  if (clip === clipA && clipB.buf && Math.abs(clipB.cutLen - clipA.lenS) > 1e-6) { clipB.commitWindow(); return; }
+  refreshAll();
+}
+function setModel(m) {
+  model = m;
+  for (const [id, name] of MODEL_BTNS) $(id).setAttribute('aria-pressed', String(m === name));
+  refreshAll();
+}
+for (const [id, name] of MODEL_BTNS) $(id).addEventListener('click', () => setModel(name));
+function setTab(t) {
+  tab = t;
+  $('tabEq').setAttribute('aria-selected', String(t === 'eq')); $('tabBlend').setAttribute('aria-selected', String(t === 'blend'));
+  $('viewEq').hidden = t !== 'eq'; $('viewBlend').hidden = t !== 'blend'; $('clipB').hidden = t !== 'blend';
+  stopAuto('eq'); stopAuto('bl');
+  setSources(); refreshAll(); placeKnobs(); drawViz();
+}
+$('tabEq').addEventListener('click', () => setTab('eq'));
+$('tabBlend').addEventListener('click', () => setTab('blend'));
+window.addEventListener('resize', () => clips.forEach(c => c.draw()));
+
+eqTicks(); blTicks(); setSources(); refreshAll(); placeKnobs(); pollHealth(); loadLibrary(); setMotion(motion);
+// test hook (headless checks): read-only view of the player state
+window.__lft = {cqt, CQ_BINS, CQ_BPO, CQ_FMIN, CQ_HOP, CQ_SR, voices, cache, meta, get playing() { return playing; }, get source() { return source; }, get ac() { return ac; },
+  clipA, clipB, currentMix};
+})();
+</script>
+</body>
+</html>
